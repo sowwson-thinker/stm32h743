@@ -1,0 +1,15 @@
+gkg_ecast\queue.o: ../Middlewares/Third_Party/FreeRTOS/Source/queue.c
+gkg_ecast\queue.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
+gkg_ecast\queue.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
+gkg_ecast\queue.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
+gkg_ecast\queue.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
+gkg_ecast\queue.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
+gkg_ecast\queue.o: ../Core/Inc/FreeRTOSConfig.h
+gkg_ecast\queue.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
+gkg_ecast\queue.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
+gkg_ecast\queue.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h
+gkg_ecast\queue.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F/portmacro.h
+gkg_ecast\queue.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
+gkg_ecast\queue.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h
+gkg_ecast\queue.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h
+gkg_ecast\queue.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h
