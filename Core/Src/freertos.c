@@ -74,7 +74,7 @@ const osThreadAttr_t PressureControl_attributes = {
 osThreadId_t TcpCommandTaskHandle;
 const osThreadAttr_t TcpCommandTask_attributes = {
   .name = "TcpCommandTask",
-  .stack_size = 512 * 4,
+  .stack_size = 4096 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for HealthTask */

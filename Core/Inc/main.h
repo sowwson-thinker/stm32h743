@@ -59,6 +59,10 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define KEY1_Pin GPIO_PIN_2
 #define KEY1_GPIO_Port GPIOH
+#define I2C_SCL_Pin GPIO_PIN_4
+#define I2C_SCL_GPIO_Port GPIOH
+#define I2C_SDA_Pin GPIO_PIN_5
+#define I2C_SDA_GPIO_Port GPIOH
 #define ECAT_CS_Pin GPIO_PIN_4
 #define ECAT_CS_GPIO_Port GPIOA
 #define ERR_LED_Pin GPIO_PIN_0
@@ -69,6 +73,8 @@ void Error_Handler(void);
 #define Sync0_GPIO_Port GPIOB
 #define KEY0_Pin GPIO_PIN_11
 #define KEY0_GPIO_Port GPIOH
+#define I2C_INT_Pin GPIO_PIN_12
+#define I2C_INT_GPIO_Port GPIOB
 #define Sync1_Pin GPIO_PIN_14
 #define Sync1_GPIO_Port GPIOB
 #define ECAT_IRQ_Pin GPIO_PIN_11

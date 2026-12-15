@@ -22,25 +22,51 @@ Dialog DLL:      TCM.DLL V1.53.0.0
  
 <h2>Project:</h2>
 E:\Projects\GKG_ECAST\GKG_ECAST\MDK-ARM\GKG_ECAST.uvprojx
-Project File Date:  12/11/2026
+Project File Date:  12/15/2026
 
 <h2>Output:</h2>
 *** Using Compiler 'V5.06 update 7 (build 960)', folder: 'C:\Keil_v5\ARM\ARMCC\Bin'
 Build target 'GKG_ECAST'
-compiling GKG.c...
-../Core/App/ecat_hw_h743.h(13): warning:  #2532-D: support for trigraphs is disabled
-  uint8_t WR_CMD(uint8_t cmd);        /* SPI ?????(??),???? SPL ?      */
+compiling croutine.c...
+assembling startup_stm32h743xx.s...
+compiling list.c...
+compiling mpu_wrappers_v2.c...
+compiling timers.c...
+compiling event_groups.c...
+compiling heap_4.c...
+compiling port.c...
+compiling stream_buffer.c...
+compiling queue.c...
+compiling tasks.c...
+compiling gpio.c...
+compiling freertos.c...
+../Core/Src/freertos.c(174): warning:  #177-D: variable "cnt"  was declared but never referenced
+  	uint32_t cnt = 0;
+../Core/Src/freertos.c: 1 warning, 0 errors
+compiling main.c...
+compiling adc_pressure.c...
+..\Core\App\adc_pressure.h(7): warning:  #2532-D: support for trigraphs is disabled
+      /* ---- ???????(PressureControlTask ?,ECAT ???)---- */
+..\Core\App\adc_pressure.h(42): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\Core\App\adc_pressure.c: 2 warnings, 0 errors
+compiling app_task_ecat.c...
+..\Core\App\app_task_ecat.c(6): warning:  #2532-D: support for trigraphs is disabled
+  /* ---- ?? SSC ???(????) ---- */
 ../Core/App/ecat_hw_h743.h(18): warning:  #1-D: last line of file ends without a newline
   #endif
-../Core/App/adc_pressure.h(42): warning:  #1-D: last line of file ends without a newline
-  #endif
-..\Core\Ethercat\Src\GKG.c(178): warning:  #223-D: function "printf" declared implicitly
-      printf("APPL_GenerateMapping\r\n");
-..\Core\Ethercat\Src\GKG.c: 4 warnings, 0 errors
+..\Core\App\app_task_ecat.c(72): warning:  #223-D: function "MainInit" declared implicitly
+      MainInit();                                     /* SSC ?????? */
+..\Core\App\app_task_ecat.c(84): warning:  #223-D: function "MainLoop" declared implicitly
+          MainLoop();     /* ??/CoE/???????; PDO ? PDI ???? */
+..\Core\App\app_task_ecat.c(88): warning:  #1-D: last line of file ends without a newline
+  }
+..\Core\App\app_task_ecat.c: 5 warnings, 0 errors
+compiling cmsis_os2.c...
 linking...
-Program Size: Code=52352 RO-data=2592 RW-data=1284 ZI-data=55364  
+Program Size: Code=100320 RO-data=3228 RW-data=20376 ZI-data=118712  
 FromELF: creating hex file...
-"GKG_ECAST\GKG_ECAST.axf" - 0 Error(s), 4 Warning(s).
+"GKG_ECAST\GKG_ECAST.axf" - 0 Error(s), 8 Warning(s).
 
 <h2>Software Packages used:</h2>
 
@@ -64,7 +90,7 @@ Package Vendor: Keil
 
    * Component: ARM::CMSIS:CORE:5.5.0
       Include file:  CMSIS\Core\Include\tz_context.h
-Build Time Elapsed:  00:00:04
+Build Time Elapsed:  00:00:07
 </pre>
 </body>
 </html>

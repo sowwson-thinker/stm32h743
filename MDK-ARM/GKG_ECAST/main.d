@@ -24,6 +24,8 @@ gkg_ecast\main.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_gpio_ex.h
 gkg_ecast\main.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_dma.h
 gkg_ecast\main.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_dma_ex.h
 gkg_ecast\main.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_mdma.h
+gkg_ecast\main.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_eth.h
+gkg_ecast\main.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_eth_ex.h
 gkg_ecast\main.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_exti.h
 gkg_ecast\main.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_cortex.h
 gkg_ecast\main.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_adc.h
@@ -58,3 +60,6 @@ gkg_ecast\main.o: ../Core/Inc/tim.h
 gkg_ecast\main.o: ../Core/Inc/usart.h
 gkg_ecast\main.o: ../Core/Inc/gpio.h
 gkg_ecast\main.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
+gkg_ecast\main.o: ../Drivers/BSP/Components/PCF8574/pcf8574.h
+gkg_ecast\main.o: ../Drivers/BSP/Components/IIC/myiic.h
+gkg_ecast\main.o: ../Drivers/BSP/Components/utils/bsp_delay.h
