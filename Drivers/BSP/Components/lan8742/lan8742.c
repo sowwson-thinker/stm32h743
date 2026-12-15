@@ -38,11 +38,6 @@
   * @{
   */
 #define LAN8742_MAX_DEV_ADDR   ((uint32_t)31U)
-
-/* ===== YT8512C 适配：本板 PHY 地址由 PHYADD 引脚下拉固定为 0 ===== */
-#ifndef YT8512C_PHY_ADDRESS
-#define YT8512C_PHY_ADDRESS    ((uint32_t)0U)
-#endif
 /**
   * @}
   */
@@ -87,7 +82,7 @@ int32_t  LAN8742_RegisterBusIO(lan8742_Object_t *pObj, lan8742_IOCtx_t *ioctx)
   */
  int32_t LAN8742_Init(lan8742_Object_t *pObj)
  {
-   uint32_t bsr1 = 0, bsr2 = 0;
+   uint32_t regvalue = 0, addr = 0;
    int32_t status = LAN8742_STATUS_OK;
 
    if(pObj->Is_Initialized == 0)
@@ -98,30 +93,32 @@ int32_t  LAN8742_RegisterBusIO(lan8742_Object_t *pObj, lan8742_IOCtx_t *ioctx)
        pObj->IO.Init();
      }
 
-     /* ===== YT8512C 适配开始 =====
-        原 ST 代码靠读私有寄存器 SMR(0x12) 低 5 位回扫 PHY 地址，
-        0x12 在 YT8512C 上不是该含义，扫描必失败。
-        本板 PHYADD 引脚下拉，地址固定为 0，直接使用即可。
-        YT8512C 的 PHY ID 寄存器 2/3 读回为 0，无法用于识别，
-        这里改读标准 BMSR(0x01)：PHY 在线时两次读取稳定且不为 0xFFFF。 */
-     pObj->DevAddr = YT8512C_PHY_ADDRESS;
+     /* for later check */
+     pObj->DevAddr = LAN8742_MAX_DEV_ADDR + 1;
 
-     if(pObj->IO.ReadReg(pObj->DevAddr, LAN8742_BSR, &bsr1) < 0)
+     /* Get the device address from special mode register */
+     for(addr = 0; addr <= LAN8742_MAX_DEV_ADDR; addr ++)
      {
-       return LAN8742_STATUS_READ_ERROR;
-     }
-     if(pObj->IO.ReadReg(pObj->DevAddr, LAN8742_BSR, &bsr2) < 0)
-     {
-       return LAN8742_STATUS_READ_ERROR;
+       if(pObj->IO.ReadReg(addr, LAN8742_SMR, &regvalue) < 0)
+       {
+         status = LAN8742_STATUS_READ_ERROR;
+         /* Can't read from this device address
+            continue with next address */
+         continue;
+       }
+
+       if((regvalue & LAN8742_SMR_PHY_ADDR) == addr)
+       {
+         pObj->DevAddr = addr;
+         status = LAN8742_STATUS_OK;
+         break;
+       }
      }
 
-     if((bsr1 == 0xFFFFU) || (bsr2 == 0xFFFFU))
+     if(pObj->DevAddr > LAN8742_MAX_DEV_ADDR)
      {
-       /* MDIO 无应答（PHY 未复位 / 地址不对 / 接线问题） */
-       pObj->DevAddr = LAN8742_MAX_DEV_ADDR + 1;
-       return LAN8742_STATUS_ADDRESS_ERROR;
+       status = LAN8742_STATUS_ADDRESS_ERROR;
      }
-     /* ===== YT8512C 适配结束 ===== */
 
      /* if device address is matched */
      if(status == LAN8742_STATUS_OK)
@@ -308,46 +305,26 @@ int32_t LAN8742_GetLinkState(lan8742_Object_t *pObj)
   }
   else /* Auto Nego enabled */
   {
-    /* ===== YT8512C 适配开始 =====
-       原 ST 代码读私有 PHYSCSR(0x1F) 的 HCDSPEED 位判速率，
-       0x1F 在 YT8512C 上是扩展寄存器地址口，读出来的不是协商状态。
-       改用 Clause 22 标准寄存器：
-         BMSR(0x01) bit5 = 自协商完成
-         ANLPAR(0x05)   = 对端通告能力，与本机 ANAR 取共同最高速率/双工。 */
-    if(pObj->IO.ReadReg(pObj->DevAddr, LAN8742_BSR, &readval) < 0)
+    if(pObj->IO.ReadReg(pObj->DevAddr, LAN8742_PHYSCSR, &readval) < 0)
     {
       return LAN8742_STATUS_READ_ERROR;
     }
 
     /* Check if auto nego not done */
-    if((readval & LAN8742_BSR_AUTONEGO_CPLT) == 0)
+    if((readval & LAN8742_PHYSCSR_AUTONEGO_DONE) == 0)
     {
       return LAN8742_STATUS_AUTONEGO_NOTDONE;
     }
 
-    /* 读对端能力，再和本机通告能力相与，得到共同能力 */
-    if(pObj->IO.ReadReg(pObj->DevAddr, LAN8742_ANLPAR, &readval) < 0)
-    {
-      return LAN8742_STATUS_READ_ERROR;
-    }
-    {
-      uint32_t anar = 0;
-      if(pObj->IO.ReadReg(pObj->DevAddr, LAN8742_ANAR, &anar) < 0)
-      {
-        return LAN8742_STATUS_READ_ERROR;
-      }
-      readval &= anar;   /* 共同能力位 */
-    }
-
-    if(readval & LAN8742_ANAR_100BASE_TX_FD)
+    if((readval & LAN8742_PHYSCSR_HCDSPEEDMASK) == LAN8742_PHYSCSR_100BTX_FD)
     {
       return LAN8742_STATUS_100MBITS_FULLDUPLEX;
     }
-    else if(readval & LAN8742_ANAR_100BASE_TX)
+    else if ((readval & LAN8742_PHYSCSR_HCDSPEEDMASK) == LAN8742_PHYSCSR_100BTX_HD)
     {
       return LAN8742_STATUS_100MBITS_HALFDUPLEX;
     }
-    else if(readval & LAN8742_ANAR_10BASE_T_FD)
+    else if ((readval & LAN8742_PHYSCSR_HCDSPEEDMASK) == LAN8742_PHYSCSR_10BT_FD)
     {
       return LAN8742_STATUS_10MBITS_FULLDUPLEX;
     }
@@ -355,7 +332,6 @@ int32_t LAN8742_GetLinkState(lan8742_Object_t *pObj)
     {
       return LAN8742_STATUS_10MBITS_HALFDUPLEX;
     }
-    /* ===== YT8512C 适配结束 ===== */
   }
 }
 
