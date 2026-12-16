@@ -129,6 +129,11 @@ int main(void)
       delay_ms(200);
   }
   /* P7 在 lwip_comm_init 内部触发 YT8512C 复位，无需在这里再拉低 */
+  pcf8574_write_bit(7, 0);   /* P7 拉低, YT8512C 低电平复位 */
+  osDelay(100);
+  pcf8574_write_bit(7, 1);   /* 释放复位 */
+  osDelay(100);
+  MX_LWIP_Init();                          /* CubeMX 生成的 LwIP 初始化，保持只调一次 */
 
   printf("\r\n===== ECAST boot OK =====\r\n");
   printf("SYSCLK = %lu Hz, build: %s %s\r\n", HAL_RCC_GetSysClockFreq(), __DATE__, __TIME__);
