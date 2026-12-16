@@ -27,11 +27,30 @@ Project File Date:  12/16/2026
 <h2>Output:</h2>
 *** Using Compiler 'V5.06 update 7 (build 960)', folder: 'C:\Keil_v5\ARM\ARMCC\Bin'
 Build target 'GKG_ECAST'
-compiling ethernetif.c...
+compiling app_task_log.c...
+..\Core\App\adc_pressure.h(7): warning:  #2532-D: support for trigraphs is disabled
+      /* ---- ???????(PressureControlTask ?,ECAT ???)---- */
+..\Core\App\adc_pressure.h(42): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\Core\App\app_task_log.c(8): warning:  #223-D: function "printf" declared implicitly
+          printf("[PRESS] %ld mN, slope %ld mN/ms, flags 0x%04X\r\n",
+..\Core\App\app_task_log.c(14): warning:  #1-D: last line of file ends without a newline
+  }
+..\Core\App\app_task_log.c: 4 warnings, 0 errors
+compiling main.c...
+../Core/Src/main.c(136): warning:  #223-D: function "MX_LWIP_Init" declared implicitly
+    MX_LWIP_Init();                          /* CubeMX 生成�? LwIP 初始化，保持只调一�? */
+../Core/Src/main.c: 1 warning, 0 errors
+compiling adc_pressure.c...
+..\Core\App\adc_pressure.h(7): warning:  #2532-D: support for trigraphs is disabled
+      /* ---- ???????(PressureControlTask ?,ECAT ???)---- */
+..\Core\App\adc_pressure.h(42): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\Core\App\adc_pressure.c: 2 warnings, 0 errors
 linking...
-Program Size: Code=100932 RO-data=3228 RW-data=20356 ZI-data=118756  
+Program Size: Code=101108 RO-data=3228 RW-data=20356 ZI-data=118756  
 FromELF: creating hex file...
-"GKG_ECAST\GKG_ECAST.axf" - 0 Error(s), 0 Warning(s).
+"GKG_ECAST\GKG_ECAST.axf" - 0 Error(s), 7 Warning(s).
 
 <h2>Software Packages used:</h2>
 

@@ -242,7 +242,7 @@ void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *hadc)
 {
     if (hadc->Instance == ADC3) {
         BaseType_t higherPriorityTaskWoken = pdFALSE;
-        //SCB_InvalidateDCache_by_Addr((uint32_t *)s_adcBuf, 32U);
+        SCB_InvalidateDCache_by_Addr((uint32_t *)s_adcBuf, 32U);
         process_sample(s_adcBuf[0]);
         if (s_zeroCalibStorePending && PressureControlHandle)
             vTaskNotifyGiveFromISR(PressureControlHandle, &higherPriorityTaskWoken);
@@ -253,7 +253,7 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
 {
     if (hadc->Instance == ADC3) {
         BaseType_t higherPriorityTaskWoken = pdFALSE;
-        //SCB_InvalidateDCache_by_Addr((uint32_t *)s_adcBuf, 32U);
+        SCB_InvalidateDCache_by_Addr((uint32_t *)s_adcBuf, 32U);
         process_sample(s_adcBuf[1]);
         if (s_zeroCalibStorePending && PressureControlHandle)
             vTaskNotifyGiveFromISR(PressureControlHandle, &higherPriorityTaskWoken);
@@ -279,7 +279,7 @@ void Pressure_Init(void)
     printf("[P3] calib st=%d\r\n", (int)st);
 
         printf("[P4a] cache maint...\r\n");
-    //SCB_CleanInvalidateDCache_by_Addr((uint32_t *)s_adcBuf, 32U);
+    SCB_CleanInvalidateDCache_by_Addr((uint32_t *)s_adcBuf, 32U);
     printf("[P4b] buf=0x%08lX dma_hdl=%p\r\n",
            (uint32_t)s_adcBuf, (void *)hadc3.DMA_Handle);
     st = HAL_ADC_Start_DMA(&hadc3, (uint32_t *)s_adcBuf, ADC_DMA_LEN);
