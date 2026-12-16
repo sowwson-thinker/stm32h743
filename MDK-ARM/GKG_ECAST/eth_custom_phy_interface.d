@@ -1,7 +1,7 @@
 gkg_ecast\eth_custom_phy_interface.o: ../LWIP/Target/eth_custom_phy_interface.c
 gkg_ecast\eth_custom_phy_interface.o: ../LWIP/Target/eth_custom_phy_interface.h
 gkg_ecast\eth_custom_phy_interface.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
-gkg_ecast\eth_custom_phy_interface.o: ../Core/Inc/gpio.h
+gkg_ecast\eth_custom_phy_interface.o: ../Drivers/BSP/Components/PCF8574/pcf8574.h
 gkg_ecast\eth_custom_phy_interface.o: ../Core/Inc/main.h
 gkg_ecast\eth_custom_phy_interface.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h
 gkg_ecast\eth_custom_phy_interface.o: ../Core/Inc/stm32h7xx_hal_conf.h
@@ -46,3 +46,5 @@ gkg_ecast\eth_custom_phy_interface.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h
 gkg_ecast\eth_custom_phy_interface.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim_ex.h
 gkg_ecast\eth_custom_phy_interface.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h
 gkg_ecast\eth_custom_phy_interface.o: ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h
+gkg_ecast\eth_custom_phy_interface.o: ../Drivers/BSP/Components/IIC/myiic.h
+gkg_ecast\eth_custom_phy_interface.o: ../Drivers/BSP/Components/utils/bsp_delay.h

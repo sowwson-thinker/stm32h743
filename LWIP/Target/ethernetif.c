@@ -37,7 +37,7 @@
 
 /* Within 'USER CODE' section, code will be kept by default at each generation */
 /* USER CODE BEGIN 0 */
-/* YT8512C �� MDIO ���ʵĻص�ԭ�� (�������ļ�β�� PHI IO Functions ê����) */
+/* YT8512C 与 MDIO 通信的回调原型（实现见文件末尾 PHI IO Functions 锚点） */
 int32_t USER_PHY_IO_Init(void);
 int32_t USER_PHY_IO_ReadReg(uint32_t devaddr, uint32_t regaddr, uint32_t *pdata);
 int32_t USER_PHY_IO_WriteReg(uint32_t devaddr, uint32_t regaddr, uint32_t data);
@@ -63,7 +63,11 @@ int32_t USER_PHY_IO_GetTick(void);
 /* ETH_RX_BUFFER_SIZE parameter is defined in lwipopts.h */
 
 /* USER CODE BEGIN 1 */
-
+/* YT8512C 专有状态寄存器(0x11)：bit14 = 100M，bit13 = 全双工
+   参数取自正点原子 ethernet_chip.h 的 YT8512C 分支 */
+#define YT8512C_PHYSCSR             (0x11U)
+#define YT8512C_PHYSCSR_SPEED_100M  (0x4000U)
+#define YT8512C_PHYSCSR_FULL_DUPLEX (0x2000U)
 /* USER CODE END 1 */
 
 /* Private variables ---------------------------------------------------------*/
@@ -139,7 +143,7 @@ __attribute__((section(".Rx_PoolSection"))) extern u8_t memp_memory_RX_POOL_base
 #endif
 
 /* USER CODE BEGIN 2 */
-/* YT8512C PHY �豸������ IO ������ */
+/* YT8512C PHY 设备对象与 IO 接口对象 */
 static user_phy_Object_t user_phy;
 static user_phy_IOCtx_t  user_phy_ioctx;
 
@@ -275,12 +279,27 @@ static void low_level_init(struct netif *netif)
   memset(&attributes, 0x0, sizeof(osThreadAttr_t));
   attributes.name = "EthIf";
   attributes.stack_size = INTERFACE_THREAD_STACK_SIZE;
-  attributes.priority = osPriorityRealtime;
+  attributes.priority = osPriorityNormal;
   osThreadNew(ethernetif_input, netif, &attributes);
 /* USER CODE END OS_THREAD_NEW_CMSIS_RTOS_V2 */
 
 /* USER CODE BEGIN low_level_init Code 1 for User BSP */
+  /* 注册 MDIO 读写回调，并把 PHY 绑定到地址 0（YT8512C 板载地址） */
+  user_phy_ioctx.Init     = USER_PHY_IO_Init;
+  user_phy_ioctx.DeInit   = NULL;
+  user_phy_ioctx.ReadReg  = USER_PHY_IO_ReadReg;
+  user_phy_ioctx.WriteReg = USER_PHY_IO_WriteReg;
+  user_phy_ioctx.GetTick  = USER_PHY_IO_GetTick;
 
+  user_phy.DevAddr        = 0U;
+  user_phy.Is_Initialized = 0U;
+  user_phy.pData          = NULL;
+
+  if ((USER_PHY_RegisterBusIO(&user_phy, &user_phy_ioctx) != USER_PHY_STATUS_OK) ||
+      (USER_PHY_Init(&user_phy) != USER_PHY_STATUS_OK))
+  {
+    Error_Handler();
+  }
 /* USER CODE END low_level_init Code 1 for User BSP */
 
   if (hal_eth_init_status == HAL_OK)
@@ -556,7 +575,45 @@ u32_t sys_now(void)
 /* USER CODE END 6 */
 
 /* USER CODE BEGIN PHI IO Functions for User BSP */
+/**
+  * @brief  MDIO 初始化：时钟范围已在 HAL_ETH_MspInit() 内配置
+  */
+int32_t USER_PHY_IO_Init(void)
+{
+  return USER_PHY_STATUS_OK;
+}
 
+/**
+  * @brief  通过 MDIO 读 PHY 寄存器
+  */
+int32_t USER_PHY_IO_ReadReg(uint32_t devaddr, uint32_t regaddr, uint32_t *pdata)
+{
+  if (HAL_ETH_ReadPHYRegister(&heth, devaddr, regaddr, pdata) != HAL_OK)
+  {
+    return USER_PHY_STATUS_ERROR;
+  }
+  return USER_PHY_STATUS_OK;
+}
+
+/**
+  * @brief  通过 MDIO 写 PHY 寄存器
+  */
+int32_t USER_PHY_IO_WriteReg(uint32_t devaddr, uint32_t regaddr, uint32_t data)
+{
+  if (HAL_ETH_WritePHYRegister(&heth, devaddr, regaddr, data) != HAL_OK)
+  {
+    return USER_PHY_STATUS_ERROR;
+  }
+  return USER_PHY_STATUS_OK;
+}
+
+/**
+  * @brief  获取毫秒节拍
+  */
+int32_t USER_PHY_IO_GetTick(void)
+{
+  return (int32_t)HAL_GetTick();
+}
 /* USER CODE END PHI IO Functions for User BSP */
 
 /**
@@ -567,14 +624,80 @@ void ethernet_link_thread(void* argument)
 {
 
 /* USER CODE BEGIN ETH link init */
-
+  struct netif *netif = (struct netif *) argument;
+  ETH_MACConfigTypeDef MACConf = {0};
+  int32_t  PHYLinkState = USER_PHY_STATUS_LINK_DOWN;
+  uint32_t linkchanged  = 0U;
+  uint32_t speed        = 0U;
+  uint32_t duplex       = 0U;
+  uint32_t bsr          = 0U;
+  uint32_t phycsr       = 0U;
 /* USER CODE END ETH link init */
 
   for(;;)
   {
 
 /* USER CODE BEGIN ETH link Thread core code for User BSP */
+    /* 1) BSR(0x01) bit2：链路是否建立 */
+    PHYLinkState = USER_PHY_STATUS_LINK_DOWN;
+    if (USER_PHY_IO_ReadReg(user_phy.DevAddr, USER_PHY_BSR, &bsr) == USER_PHY_STATUS_OK)
+    {
+      if ((bsr & USER_PHY_BSR_LINK_STATUS) != 0U)
+      {
+        /* 2. 读 YT8512C 专有寄存器 0x11：bit14 = 100M，bit13 = 全双工 */
+        if (USER_PHY_IO_ReadReg(user_phy.DevAddr, YT8512C_PHYSCSR, &phycsr) == USER_PHY_STATUS_OK)
+        {
+          if (((phycsr & YT8512C_PHYSCSR_SPEED_100M) != 0U) &&
+              ((phycsr & YT8512C_PHYSCSR_FULL_DUPLEX) != 0U))
+          {
+            PHYLinkState = USER_PHY_STATUS_100MBITS_FULLDUPLEX;
+          }
+          else if ((phycsr & YT8512C_PHYSCSR_SPEED_100M) != 0U)
+          {
+            PHYLinkState = USER_PHY_STATUS_100MBITS_HALFDUPLEX;
+          }
+          else if ((phycsr & YT8512C_PHYSCSR_FULL_DUPLEX) != 0U)
+          {
+            PHYLinkState = USER_PHY_STATUS_10MBITS_FULLDUPLEX;
+          }
+          else
+          {
+            PHYLinkState = USER_PHY_STATUS_10MBITS_HALFDUPLEX;
+          }
+        }
+      }
+    }
 
+    /* 链路断开：停掉 MAC 并摘掉 netif */
+    if (netif_is_link_up(netif) && (PHYLinkState <= USER_PHY_STATUS_LINK_DOWN))
+    {
+      HAL_ETH_Stop_IT(&heth);
+      netif_set_down(netif);
+      netif_set_link_down(netif);
+    }
+    /* 链路建立：按协商结果重设 MAC 速度与双工，再启动收发 */
+    else if (!netif_is_link_up(netif) && (PHYLinkState > USER_PHY_STATUS_LINK_DOWN))
+    {
+      switch (PHYLinkState)
+      {
+        case USER_PHY_STATUS_100MBITS_FULLDUPLEX: duplex = ETH_FULLDUPLEX_MODE; speed = ETH_SPEED_100M; linkchanged = 1U; break;
+        case USER_PHY_STATUS_100MBITS_HALFDUPLEX: duplex = ETH_HALFDUPLEX_MODE; speed = ETH_SPEED_100M; linkchanged = 1U; break;
+        case USER_PHY_STATUS_10MBITS_FULLDUPLEX:  duplex = ETH_FULLDUPLEX_MODE; speed = ETH_SPEED_10M;  linkchanged = 1U; break;
+        case USER_PHY_STATUS_10MBITS_HALFDUPLEX:  duplex = ETH_HALFDUPLEX_MODE; speed = ETH_SPEED_10M;  linkchanged = 1U; break;
+        default: break;
+      }
+
+      if (linkchanged != 0U)
+      {
+        HAL_ETH_GetMACConfig(&heth, &MACConf);
+        MACConf.DuplexMode = duplex;
+        MACConf.Speed      = speed;
+        HAL_ETH_SetMACConfig(&heth, &MACConf);
+        HAL_ETH_Start_IT(&heth);
+        netif_set_up(netif);
+        netif_set_link_up(netif);
+      }
+    }
 /* USER CODE END ETH link Thread core code for User BSP */
 
     osDelay(100);

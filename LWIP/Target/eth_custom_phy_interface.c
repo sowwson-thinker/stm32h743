@@ -21,7 +21,8 @@
 #include "eth_custom_phy_interface.h"
 
 /* USER CODE BEGIN Includes */
-
+#include "pcf8574.h"
+#include "bsp_delay.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -127,7 +128,19 @@ int32_t USER_PHY_Init(user_phy_Object_t *pObj)
     {
 
   /* USER CODE BEGIN PHY_INIT_1 */
+      /* 软件复位 PHY */
+      if (USER_PHY_SoftwareReset(pObj) == USER_PHY_STATUS_OK)
+      {
+        uint32_t bcrvalue = 0U;
 
+        /* 清速度/双工选择位，使能并重启自协商 */
+        if (pObj->IO.ReadReg(pObj->DevAddr, USER_PHY_BCR, &bcrvalue) >= 0)
+        {
+          bcrvalue &= ~(USER_PHY_BCR_AUTONEGO_EN | USER_PHY_BCR_SPEED_SELECT | USER_PHY_BCR_DUPLEX_MODE);
+          bcrvalue |=  (USER_PHY_BCR_AUTONEGO_EN | USER_PHY_BCR_RESTART_AUTONEGO);
+          (void)pObj->IO.WriteReg(pObj->DevAddr, USER_PHY_BCR, bcrvalue);
+        }
+      }
   /* USER CODE END PHY_INIT_1 */
 
       pObj->Is_Initialized = 1;
@@ -441,5 +454,64 @@ int32_t USER_PHY_DisableLoopbackMode(user_phy_Object_t *pObj)
 }
 
 /* USER CODE BEGIN 1 */
+/**
+  * @brief  以太网底层初始化：ETH 时钟、RMII 引脚、PHY 硬复位、中断使能。
+  * @note   覆盖 HAL 的弱定义，由 HAL_ETH_Init() 内部回调。
+  * @param  heth: 以太网句柄
+  * @retval 无
+  */
+void HAL_ETH_MspInit(ETH_HandleTypeDef *heth)
+{
+  GPIO_InitTypeDef gpio_init_struct = {0};
 
+  if (heth->Instance == ETH)
+  {
+    /* 使能以太网外设时钟 */
+    __HAL_RCC_ETH1MAC_CLK_ENABLE();
+    __HAL_RCC_ETH1TX_CLK_ENABLE();
+    __HAL_RCC_ETH1RX_CLK_ENABLE();
+
+    /* 使能 RMII 相关 GPIO 时钟 */
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    __HAL_RCC_GPIOC_CLK_ENABLE();
+    __HAL_RCC_GPIOG_CLK_ENABLE();
+
+    /* RMII 接口引脚：
+       ETH_REF_CLK -> PA1     ETH_MDIO    -> PA2     ETH_CRS_DV -> PA7
+       ETH_MDC     -> PC1     ETH_RXD0    -> PC4     ETH_RXD1   -> PC5
+       ETH_TX_EN   -> PB11    ETH_TXD0    -> PG13    ETH_TXD1   -> PG14 */
+    gpio_init_struct.Mode      = GPIO_MODE_AF_PP;
+    gpio_init_struct.Pull      = GPIO_NOPULL;
+    gpio_init_struct.Speed     = GPIO_SPEED_FREQ_VERY_HIGH;
+    gpio_init_struct.Alternate = GPIO_AF11_ETH;
+
+    gpio_init_struct.Pin = GPIO_PIN_1 | GPIO_PIN_2 | GPIO_PIN_7;   /* PA1 / PA2 / PA7 */
+    HAL_GPIO_Init(GPIOA, &gpio_init_struct);
+
+    gpio_init_struct.Pin = GPIO_PIN_11;                            /* PB11 */
+    HAL_GPIO_Init(GPIOB, &gpio_init_struct);
+
+    gpio_init_struct.Pin = GPIO_PIN_1 | GPIO_PIN_4 | GPIO_PIN_5;   /* PC1 / PC4 / PC5 */
+    HAL_GPIO_Init(GPIOC, &gpio_init_struct);
+
+    gpio_init_struct.Pin = GPIO_PIN_13 | GPIO_PIN_14;              /* PG13 / PG14 */
+    HAL_GPIO_Init(GPIOG, &gpio_init_struct);
+
+    /* MDIO 时钟范围（按 HCLK 分频） */
+    HAL_ETH_SetMDIOClockRange(heth);
+
+    /* YT8512C 硬复位：PCF8574 的 P7 输出低电平复位，高电平释放（正点原子新板卡时序）
+       注意：delay_ms 依赖 delay_init()，需已在时钟树配置完成后调用 */
+    (void)pcf8574_init();
+    pcf8574_write_bit(ETH_RESET_IO, 0U);
+    delay_ms(100);
+    pcf8574_write_bit(ETH_RESET_IO, 1U);
+    delay_ms(100);
+
+    /* 以太网全局中断：优先级 6（不低于 5，回调中调用 osSemaphoreRelease） */
+    HAL_NVIC_SetPriority(ETH_IRQn, 6, 0);
+    HAL_NVIC_EnableIRQ(ETH_IRQn);
+  }
+}
 /* USER CODE END 1 */

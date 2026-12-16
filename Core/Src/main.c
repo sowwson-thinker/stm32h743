@@ -128,6 +128,7 @@ int main(void)
   while (pcf8574_init() != 0) {     /* 0=收到ACK成功，非0=无ACK，重试 */
       delay_ms(200);
   }
+  printf("\r\n===== main boot 3 OK =====\r\n");
   /* P7 在 lwip_comm_init 内部触发 YT8512C 复位，无需在这里再拉低 */
   pcf8574_write_bit(7, 0);   /* P7 拉低, YT8512C 低电平复位 */
   osDelay(100);
