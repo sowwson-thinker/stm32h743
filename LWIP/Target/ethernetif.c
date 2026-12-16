@@ -298,8 +298,10 @@ static void low_level_init(struct netif *netif)
   if ((USER_PHY_RegisterBusIO(&user_phy, &user_phy_ioctx) != USER_PHY_STATUS_OK) ||
       (USER_PHY_Init(&user_phy) != USER_PHY_STATUS_OK))
   {
+    printf("[PHY] init FAILED, addr=%lu\r\n", (unsigned long)user_phy.DevAddr);
     Error_Handler();
   }
+  printf("[PHY] init OK, addr=%lu\r\n", (unsigned long)user_phy.DevAddr);
 /* USER CODE END low_level_init Code 1 for User BSP */
 
   if (hal_eth_init_status == HAL_OK)
@@ -642,6 +644,7 @@ void ethernet_link_thread(void* argument)
     PHYLinkState = USER_PHY_STATUS_LINK_DOWN;
     if (USER_PHY_IO_ReadReg(user_phy.DevAddr, USER_PHY_BSR, &bsr) == USER_PHY_STATUS_OK)
     {
+      printf("[LINK] bsr=0x%04lx\r\n", (unsigned long)bsr);
       if ((bsr & USER_PHY_BSR_LINK_STATUS) != 0U)
       {
         /* 2. 读 YT8512C 专有寄存器 0x11：bit14 = 100M，bit13 = 全双工 */
@@ -650,6 +653,7 @@ void ethernet_link_thread(void* argument)
           if (((phycsr & YT8512C_PHYSCSR_SPEED_100M) != 0U) &&
               ((phycsr & YT8512C_PHYSCSR_FULL_DUPLEX) != 0U))
           {
+            printf("[LINK] phycsr=0x%04lx\r\n", (unsigned long)phycsr);
             PHYLinkState = USER_PHY_STATUS_100MBITS_FULLDUPLEX;
           }
           else if ((phycsr & YT8512C_PHYSCSR_SPEED_100M) != 0U)

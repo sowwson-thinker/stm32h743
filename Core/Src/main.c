@@ -131,9 +131,9 @@ int main(void)
   printf("\r\n===== main boot 3 OK =====\r\n");
   /* P7 在 lwip_comm_init 内部触发 YT8512C 复位，无需在这里再拉低 */
   pcf8574_write_bit(7, 0);   /* P7 拉低, YT8512C 低电平复位 */
-  osDelay(100);
+  delay_ms(100);
   pcf8574_write_bit(7, 1);   /* 释放复位 */
-  osDelay(100);
+  delay_ms(100);
   MX_LWIP_Init();                          /* CubeMX 生成的 LwIP 初始化，保持只调一次 */
 
   printf("\r\n===== ECAST boot OK =====\r\n");
