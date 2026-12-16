@@ -21,7 +21,7 @@
 #include "eth_custom_phy_interface.h"
 
 /* USER CODE BEGIN Includes */
-
+#include "gpio.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -452,5 +452,43 @@ int32_t USER_PHY_DisableLoopbackMode(user_phy_Object_t *pObj)
 }
 
 /* USER CODE BEGIN 1 */
+void HAL_ETH_MspInit(ETH_HandleTypeDef *heth)
+{
+  GPIO_InitTypeDef gpio = {0};
+
+  if (heth->Instance == ETH)
+  {
+    __HAL_RCC_ETH1MAC_CLK_ENABLE();
+    __HAL_RCC_ETH1TX_CLK_ENABLE();
+    __HAL_RCC_ETH1RX_CLK_ENABLE();
+
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    __HAL_RCC_GPIOC_CLK_ENABLE();
+    __HAL_RCC_GPIOG_CLK_ENABLE();
+
+    gpio.Mode      = GPIO_MODE_AF_PP;
+    gpio.Pull      = GPIO_NOPULL;
+    gpio.Speed     = GPIO_SPEED_FREQ_VERY_HIGH;
+    gpio.Alternate = GPIO_AF11_ETH;
+
+    gpio.Pin = GPIO_PIN_1 | GPIO_PIN_2 | GPIO_PIN_7;   /* REF_CLK / MDIO / CRS_DV */
+    HAL_GPIO_Init(GPIOA, &gpio);
+
+    gpio.Pin = GPIO_PIN_11;                            /* TX_EN */
+    HAL_GPIO_Init(GPIOB, &gpio);
+
+    gpio.Pin = GPIO_PIN_1 | GPIO_PIN_4 | GPIO_PIN_5;   /* MDC / RXD0 / RXD1 */
+    HAL_GPIO_Init(GPIOC, &gpio);
+
+    gpio.Pin = GPIO_PIN_13 | GPIO_PIN_14;              /* TXD0 / TXD1 */
+    HAL_GPIO_Init(GPIOG, &gpio);
+
+    HAL_ETH_SetMDIOClockRange(heth);   /* MDC 分频，供 MDIO 用 */
+
+    HAL_NVIC_SetPriority(ETH_IRQn, 6, 0);
+    HAL_NVIC_EnableIRQ(ETH_IRQn);
+  }
+}
 
 /* USER CODE END 1 */
