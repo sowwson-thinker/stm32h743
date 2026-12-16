@@ -61,21 +61,21 @@ osThreadId_t EcatServiceTaskHandle;
 const osThreadAttr_t EcatServiceTask_attributes = {
   .name = "EcatServiceTask",
   .stack_size = 1024 * 4,
-  .priority = (osPriority_t) osPriorityHigh,
+  .priority = (osPriority_t) osPriorityRealtime,
 };
 /* Definitions for PressureControl */
 osThreadId_t PressureControlHandle;
 const osThreadAttr_t PressureControl_attributes = {
   .name = "PressureControl",
   .stack_size = 256 * 4,
-  .priority = (osPriority_t) osPriorityRealtime,
+  .priority = (osPriority_t) osPriorityHigh,
 };
 /* Definitions for TcpCommandTask */
 osThreadId_t TcpCommandTaskHandle;
 const osThreadAttr_t TcpCommandTask_attributes = {
   .name = "TcpCommandTask",
   .stack_size = 4096 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
+  .priority = (osPriority_t) osPriorityAboveNormal,
 };
 /* Definitions for HealthTask */
 osThreadId_t HealthTaskHandle;

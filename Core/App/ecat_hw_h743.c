@@ -34,7 +34,7 @@ void ecat_hw_esc_reset(void)
 void ecat_irq_enable(void)
 {
     __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_10 | GPIO_PIN_11 | GPIO_PIN_14);
-    HAL_NVIC_SetPriority(EXTI15_10_IRQn, 5, 0);
+    HAL_NVIC_SetPriority(EXTI15_10_IRQn, 4, 0);
     HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
 }
 
@@ -45,7 +45,7 @@ void ecat_irq_enable(void)
 void ecat_timer_start(void)
 {
     __HAL_TIM_CLEAR_FLAG(&htim2, TIM_FLAG_UPDATE);
-    HAL_NVIC_SetPriority(TIM2_IRQn, 6, 0);
+    HAL_NVIC_SetPriority(TIM2_IRQn, 4, 0);
     HAL_NVIC_EnableIRQ(TIM2_IRQn);
     HAL_TIM_Base_Start_IT(&htim2);
 }

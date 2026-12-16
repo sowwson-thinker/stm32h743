@@ -86,6 +86,9 @@ gkg_ecast\ethernetif.o: ../Middlewares/Third_Party/LwIP/src/include/lwip/prot/et
 gkg_ecast\ethernetif.o: ../Middlewares/Third_Party/LwIP/src/include/lwip/ethip6.h
 gkg_ecast\ethernetif.o: ../LWIP/Target/ethernetif.h
 gkg_ecast\ethernetif.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os.h
-gkg_ecast\ethernetif.o: ../Drivers/BSP/Components/lan8742/lan8742.h
+gkg_ecast\ethernetif.o: ../LWIP/Target/eth_custom_phy_interface.h
+gkg_ecast\ethernetif.o: ../Drivers/BSP/Components/PCF8574/pcf8574.h
+gkg_ecast\ethernetif.o: ../Drivers/BSP/Components/IIC/myiic.h
+gkg_ecast\ethernetif.o: ../Drivers/BSP/Components/utils/bsp_delay.h
 gkg_ecast\ethernetif.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 gkg_ecast\ethernetif.o: ../Middlewares/Third_Party/LwIP/src/include/lwip/tcpip.h

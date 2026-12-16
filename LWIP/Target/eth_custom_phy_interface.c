@@ -127,7 +127,18 @@ int32_t USER_PHY_Init(user_phy_Object_t *pObj)
     {
 
   /* USER CODE BEGIN PHY_INIT_1 */
+    /* YT8512C: 软件复位, 然后使能并重启自协商 (支持 100M/10M 全双工与半双工) */
+    if (USER_PHY_SoftwareReset(pObj) == USER_PHY_STATUS_OK)
+    {
+      uint32_t bcr = 0U;
 
+      if (pObj->IO.ReadReg(pObj->DevAddr, USER_PHY_BCR, &bcr) >= 0)
+      {
+        bcr &= ~(USER_PHY_BCR_AUTONEGO_EN | USER_PHY_BCR_SPEED_SELECT | USER_PHY_BCR_DUPLEX_MODE);
+        bcr |=  (USER_PHY_BCR_AUTONEGO_EN | USER_PHY_BCR_RESTART_AUTONEGO);
+        (void)pObj->IO.WriteReg(pObj->DevAddr, USER_PHY_BCR, bcr);
+      }
+    }
   /* USER CODE END PHY_INIT_1 */
 
       pObj->Is_Initialized = 1;

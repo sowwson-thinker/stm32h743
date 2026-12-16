@@ -27,7 +27,9 @@
 #include "lwip/ethip6.h"
 #include "ethernetif.h"
 /* USER CODE BEGIN Include for User BSP */
-
+#include "eth_custom_phy_interface.h"
+#include "pcf8574.h"
+#include "bsp_delay.h"
 /* USER CODE END Include for User BSP */
 #include <string.h>
 #include "cmsis_os.h"
@@ -35,7 +37,11 @@
 
 /* Within 'USER CODE' section, code will be kept by default at each generation */
 /* USER CODE BEGIN 0 */
-
+/* YT8512C 经 MDIO 访问的回调原型 (定义在文件尾部 PHI IO Functions 锚点内) */
+int32_t USER_PHY_IO_Init(void);
+int32_t USER_PHY_IO_ReadReg(uint32_t devaddr, uint32_t regaddr, uint32_t *pdata);
+int32_t USER_PHY_IO_WriteReg(uint32_t devaddr, uint32_t regaddr, uint32_t data);
+int32_t USER_PHY_IO_GetTick(void);
 /* USER CODE END 0 */
 
 /* Private define ------------------------------------------------------------*/
@@ -133,7 +139,12 @@ __attribute__((section(".Rx_PoolSection"))) extern u8_t memp_memory_RX_POOL_base
 #endif
 
 /* USER CODE BEGIN 2 */
+/* YT8512C PHY 设备对象与 IO 上下文 */
+static user_phy_Object_t user_phy;
+static user_phy_IOCtx_t  user_phy_ioctx;
 
+/* PHY 硬件复位脚: PCF8574 的 P7 (YT8512C 低电平复位) */
+#define ETH_RESET_PHY_BIT   (7U)
 /* USER CODE END 2 */
 
 osSemaphoreId_t RxPktSemaphore = NULL;   /* Semaphore to signal incoming packets */
@@ -203,7 +214,12 @@ static void low_level_init(struct netif *netif)
   osThreadAttr_t attributes;
 /* USER CODE END OS_THREAD_ATTR_CMSIS_RTOS_V2 */
 /* USER CODE BEGIN low_level_init Variables Initialization for User BSP */
-
+  /* YT8512C 硬复位: PCF8574 的 P7 先输出低电平 >= 1ms, 再释放 */
+  (void)pcf8574_init();
+  pcf8574_write_bit(ETH_RESET_PHY_BIT, 0U);
+  delay_ms(50);
+  pcf8574_write_bit(ETH_RESET_PHY_BIT, 1U);
+  delay_ms(100);
 /* USER CODE END low_level_init Variables Initialization for User BSP */
   /* Start ETH HAL Init */
 
@@ -266,12 +282,27 @@ static void low_level_init(struct netif *netif)
   memset(&attributes, 0x0, sizeof(osThreadAttr_t));
   attributes.name = "EthIf";
   attributes.stack_size = INTERFACE_THREAD_STACK_SIZE;
-  attributes.priority = osPriorityRealtime;
+  attributes.priority = osPriorityNormal;
   osThreadNew(ethernetif_input, netif, &attributes);
 /* USER CODE END OS_THREAD_NEW_CMSIS_RTOS_V2 */
 
 /* USER CODE BEGIN low_level_init Code 1 for User BSP */
+  /* 注册 MDIO 回调并初始化 YT8512C (地址扫描 -> 软复位 -> 自协商) */
+  user_phy_ioctx.Init     = USER_PHY_IO_Init;
+  user_phy_ioctx.DeInit   = NULL;
+  user_phy_ioctx.ReadReg  = USER_PHY_IO_ReadReg;
+  user_phy_ioctx.WriteReg = USER_PHY_IO_WriteReg;
+  user_phy_ioctx.GetTick  = USER_PHY_IO_GetTick;
 
+  user_phy.DevAddr        = 0U;
+  user_phy.Is_Initialized = 0U;
+  user_phy.pData          = NULL;
+
+  if ((USER_PHY_RegisterBusIO(&user_phy, &user_phy_ioctx) != USER_PHY_STATUS_OK) ||
+      (USER_PHY_Init(&user_phy) != USER_PHY_STATUS_OK))
+  {
+    Error_Handler();
+  }
 /* USER CODE END low_level_init Code 1 for User BSP */
 
   if (hal_eth_init_status == HAL_OK)
@@ -548,6 +579,34 @@ u32_t sys_now(void)
 
 /* USER CODE BEGIN PHI IO Functions for User BSP */
 
+int32_t USER_PHY_IO_Init(void)
+{
+  /* MDIO 时钟范围已在 HAL_ETH_MspInit() 内配置, 这里无需重复 */
+  return USER_PHY_STATUS_OK;
+}
+
+int32_t USER_PHY_IO_ReadReg(uint32_t devaddr, uint32_t regaddr, uint32_t *pdata)
+{
+  if (HAL_ETH_ReadPHYRegister(&heth, devaddr, regaddr, pdata) != HAL_OK)
+  {
+    return USER_PHY_STATUS_ERROR;
+  }
+  return USER_PHY_STATUS_OK;
+}
+
+int32_t USER_PHY_IO_WriteReg(uint32_t devaddr, uint32_t regaddr, uint32_t data)
+{
+  if (HAL_ETH_WritePHYRegister(&heth, devaddr, regaddr, data) != HAL_OK)
+  {
+    return USER_PHY_STATUS_ERROR;
+  }
+  return USER_PHY_STATUS_OK;
+}
+
+int32_t USER_PHY_IO_GetTick(void)
+{
+  return (int32_t)HAL_GetTick();
+}
 /* USER CODE END PHI IO Functions for User BSP */
 
 /**
@@ -558,14 +617,69 @@ void ethernet_link_thread(void* argument)
 {
 
 /* USER CODE BEGIN ETH link init */
-
+  struct netif *netif = (struct netif *) argument;
+  ETH_MACConfigTypeDef MACConf = {0};
+  int32_t  PHYLinkState = 0;
+  uint32_t linkchanged  = 0U;
+  uint32_t speed        = 0U;
+  uint32_t duplex       = 0U;
 /* USER CODE END ETH link init */
 
   for(;;)
   {
 
 /* USER CODE BEGIN ETH link Thread core code for User BSP */
+    PHYLinkState = USER_PHY_GetLinkState(&user_phy);
 
+    if (netif_is_link_up(netif) && (PHYLinkState <= USER_PHY_STATUS_LINK_DOWN))
+    {
+      HAL_ETH_Stop_IT(&heth);
+      netif_set_down(netif);
+      netif_set_link_down(netif);
+    }
+    else if (!netif_is_link_up(netif) && (PHYLinkState > USER_PHY_STATUS_LINK_DOWN))
+    {
+      switch (PHYLinkState)
+      {
+        case USER_PHY_STATUS_100MBITS_FULLDUPLEX:
+          duplex = ETH_FULLDUPLEX_MODE;
+          speed  = ETH_SPEED_100M;
+          linkchanged = 1U;
+          break;
+
+        case USER_PHY_STATUS_100MBITS_HALFDUPLEX:
+          duplex = ETH_HALFDUPLEX_MODE;
+          speed  = ETH_SPEED_100M;
+          linkchanged = 1U;
+          break;
+
+        case USER_PHY_STATUS_10MBITS_FULLDUPLEX:
+          duplex = ETH_FULLDUPLEX_MODE;
+          speed  = ETH_SPEED_10M;
+          linkchanged = 1U;
+          break;
+
+        case USER_PHY_STATUS_10MBITS_HALFDUPLEX:
+          duplex = ETH_HALFDUPLEX_MODE;
+          speed  = ETH_SPEED_10M;
+          linkchanged = 1U;
+          break;
+
+        default:
+          break;
+      }
+
+      if (linkchanged)
+      {
+        HAL_ETH_GetMACConfig(&heth, &MACConf);
+        MACConf.DuplexMode = duplex;
+        MACConf.Speed      = speed;
+        HAL_ETH_SetMACConfig(&heth, &MACConf);
+        HAL_ETH_Start_IT(&heth);
+        netif_set_up(netif);
+        netif_set_link_up(netif);
+      }
+    }
 /* USER CODE END ETH link Thread core code for User BSP */
 
     osDelay(100);
