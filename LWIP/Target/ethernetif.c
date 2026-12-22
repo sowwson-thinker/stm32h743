@@ -112,6 +112,13 @@ LWIP_MEMPOOL_DECLARE(RX_POOL, ETH_RX_BUFFER_CNT, sizeof(RxBuff_t), "Zero-copy RX
 
 /* Variable Definitions */
 static uint8_t RxAllocStatus;
+
+/* USER CODE BEGIN Diag counters */
+/* 诊断计数：定义在 Core/App/app_task_tcp.c，此处仅声明引用，定位完删除 */
+extern volatile uint32_t g_poll_cnt;
+extern volatile uint32_t g_read_cnt;
+extern volatile uint32_t g_alloc_gate_cnt;
+/* USER CODE END Diag counters */
 #if defined ( __ICCARM__ ) /*!< IAR Compiler */
 
 #pragma location=0x30040000
@@ -126,8 +133,8 @@ __attribute__((at(0x30040060))) ETH_DMADescTypeDef  DMATxDscrTab[ETH_TX_DESC_CNT
 
 #elif (defined ( __GNUC__ ) || defined ( __ARMCC_VERSION )) /* GNU Compiler */
 
-ETH_DMADescTypeDef DMARxDscrTab[ETH_RX_DESC_CNT] __attribute__((section(".RxDescripSection"))); /* Ethernet Rx DMA Descriptors */
-ETH_DMADescTypeDef DMATxDscrTab[ETH_TX_DESC_CNT] __attribute__((section(".TxDescripSection")));   /* Ethernet Tx DMA Descriptors */
+ETH_DMADescTypeDef DMARxDscrTab[ETH_RX_DESC_CNT] __attribute__((section(".ARM.__at_0x30040000"))); /* Ethernet Rx DMA Descriptors */
+ETH_DMADescTypeDef DMATxDscrTab[ETH_TX_DESC_CNT] __attribute__((section(".ARM.__at_0x30040060")));   /* Ethernet Tx DMA Descriptors */
 
 #endif
 
@@ -136,7 +143,7 @@ ETH_DMADescTypeDef DMATxDscrTab[ETH_TX_DESC_CNT] __attribute__((section(".TxDesc
 extern u8_t memp_memory_RX_POOL_base[];
 
 #elif defined (__ARMCC_VERSION) /* MDK ARM Compiler */
-__attribute__((section(".Rx_PoolSection"))) u8_t memp_memory_RX_POOL_base[];
+__attribute__((section(".ARM.__at_0x30000100"))) u8_t memp_memory_RX_POOL_base[];
 
 #elif defined ( __GNUC__ ) /* GNU */
 __attribute__((section(".Rx_PoolSection"))) extern u8_t memp_memory_RX_POOL_base[];
@@ -421,9 +428,16 @@ static struct pbuf * low_level_input(struct netif *netif)
 {
   struct pbuf *p = NULL;
 
+  g_poll_cnt++;                                    /* ① 函数体第一行 */
+
   if(RxAllocStatus == RX_ALLOC_OK)
   {
-    HAL_ETH_ReadData(&heth, (void **)&p);
+    HAL_ETH_ReadData(&heth, (void **)&p);          /* 原有调用不动 */
+    if (p != NULL) { g_read_cnt++; }               /* ② */
+  }
+  else
+  {
+    g_alloc_gate_cnt++;                            /* ③ */
   }
 
   return p;
