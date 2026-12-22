@@ -1,8 +1,7 @@
-gkg_ecast\ecatcoe.o: ..\Core\Ethercat\Src\ecatcoe.c
-gkg_ecast\ecatcoe.o: ../Core/Ethercat/Inc/ecat_def.h
-gkg_ecast\ecatcoe.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
-gkg_ecast\ecatcoe.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
-gkg_ecast\ecatcoe.o: ../Core/Ethercat/Inc/sdoserv.h
-gkg_ecast\ecatcoe.o: ../Core/Ethercat/Inc/ecatcoe.h
-gkg_ecast\ecatcoe.o: ../Core/Ethercat/Inc/mailbox.h
-gkg_ecast\ecatcoe.o: ../Core/Ethercat/Inc/ecatcoe.h
+gkg_ecast/ecatcoe.o: ..\Core\Ethercat\Src\ecatcoe.c \
+  ..\Core\Ethercat\Inc\ecat_def.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdlib.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\string.h \
+  ..\Core\Ethercat\Inc\sdoserv.h ..\Core\Ethercat\Inc\ecatcoe.h \
+  ..\Core\Ethercat\Inc\mailbox.h ..\Core\Ethercat\Inc\ecat_def.h \
+  ..\Core\Ethercat\Inc\ecatcoe.h

@@ -1,18 +1,21 @@
-gkg_ecast\mpu_wrappers_v2.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/Common/mpu_wrappers_v2.c
-gkg_ecast\mpu_wrappers_v2.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
-gkg_ecast\mpu_wrappers_v2.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
-gkg_ecast\mpu_wrappers_v2.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
-gkg_ecast\mpu_wrappers_v2.o: ../Core/Inc/FreeRTOSConfig.h
-gkg_ecast\mpu_wrappers_v2.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
-gkg_ecast\mpu_wrappers_v2.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
-gkg_ecast\mpu_wrappers_v2.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h
-gkg_ecast\mpu_wrappers_v2.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F/portmacro.h
-gkg_ecast\mpu_wrappers_v2.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
-gkg_ecast\mpu_wrappers_v2.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h
-gkg_ecast\mpu_wrappers_v2.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h
-gkg_ecast\mpu_wrappers_v2.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h
-gkg_ecast\mpu_wrappers_v2.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h
-gkg_ecast\mpu_wrappers_v2.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
-gkg_ecast\mpu_wrappers_v2.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/stream_buffer.h
-gkg_ecast\mpu_wrappers_v2.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_prototypes.h
-gkg_ecast\mpu_wrappers_v2.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_syscall_numbers.h
+gkg_ecast/mpu_wrappers_v2.o: \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\portable\Common\mpu_wrappers_v2.c \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\FreeRTOS.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stddef.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdint.h \
+  ..\Core\Inc\FreeRTOSConfig.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\projdefs.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\portable.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\deprecated_definitions.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\portable\RVDS\ARM_CM4F\portmacro.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\mpu_wrappers.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\task.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\list.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\queue.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\task.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\timers.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\event_groups.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\timers.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\stream_buffer.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\mpu_prototypes.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\include\mpu_syscall_numbers.h

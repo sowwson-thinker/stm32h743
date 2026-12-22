@@ -62,6 +62,10 @@ int fputc(int ch, FILE *f)
 
     USART1->TDR = (uint8_t)ch;            /* 将要发送的字符 ch 写入到DR寄存器 */
     return ch;
+    /**/
+    /*(void)f;
+    HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1, 100);
+    return ch;*/
 }
 
 /* DMA ??????:?? tail,??????????? */
