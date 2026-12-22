@@ -23,12 +23,28 @@
 /* USER CODE BEGIN 0 */
 #include <stdio.h>
 
-#define UTX_SIZE   1024u                        /* ??????,?? 2 ?? */
+/* ==========================================================================
+ * 一、禁用半主机（Arm Compiler 6 写法）
+ * 三件套（本段声明 + 下面的 fputc + _sys_* 桩）必须在同一个参与编译的
+ * C 文件里，分开放就失效。AC5 的 #pragma import 在 AC6 下无效。
+ * ========================================================================== */
+#if defined(__ARMCC_VERSION) && (__ARMCC_VERSION >= 6010050)
+__asm(".global __use_no_semihosting\n\t");
+__asm(".global __ARM_use_no_argv\n\t");
+#else
+#pragma import(__use_no_semihosting)
+#endif
 
-static uint8_t           utx_ring[UTX_SIZE] __attribute__((aligned(32)));
-static volatile uint16_t utx_head = 0;          /* ???(printf)??? */
-static volatile uint16_t utx_tail = 0;          /* DMA ??? */
-static volatile uint16_t utx_dma_len = 0;       /* ?? DMA ?????? */
+/* ==========================================================================
+ * 二、printf 输出通路
+ * 当前为字符级直写 TDR；ring 缓冲 + DMA 为预留通路，尚未有写入点。
+ * 注意：直写与 DMA 不要同时启用，二者抢同一个 USART1。
+ * ========================================================================== */
+#define UTX_SIZE 1024u
+static uint8_t utx_ring[UTX_SIZE] __attribute__((aligned(32)));
+static volatile uint16_t utx_head = 0;     /* 生产端(printf)写入位置 */
+static volatile uint16_t utx_tail = 0;     /* DMA 消费位置 */
+static volatile uint16_t utx_dma_len = 0;  /* 本次 DMA 搬运的字节数 */
 static volatile uint8_t  utx_busy = 0;
 
 /* ????? DMA ???,????????? DMA ?? */
@@ -36,13 +52,14 @@ static void utx_start(void)
 {
     uint16_t len;
 
-    if (utx_busy || (utx_head == utx_tail)) return;
-
-    /* ?????? tail ???????? */
-    len = (utx_head > utx_tail) ? (utx_head - utx_tail)
-                                : (UTX_SIZE - utx_tail);
-
-    /* H7 ? D-Cache:???????? SRAM,DMA ??????? */
+    if (utx_busy || (utx_head == utx_tail))
+    {
+        return;
+    }
+    /* 环形缓冲：从 tail 到 head，跨尾时先发到缓冲末端 */
+    len = (utx_head > utx_tail) ? (uint16_t)(utx_head - utx_tail)
+                                : (uint16_t)(UTX_SIZE - utx_tail);
+    /* H7 带 D-Cache：写回数据，保证 DMA 读到最新内容 */
     uint32_t addr = (uint32_t)&utx_ring[utx_tail] & ~31U;
     int32_t  size = (int32_t)((len + ((uint32_t)&utx_ring[utx_tail] - addr) + 31U) & ~31U);
     SCB_CleanDCache_by_Addr((uint32_t *)addr, size);
@@ -55,17 +72,96 @@ static void utx_start(void)
     }
 }
 
-/* printf ???:??????????,????,??? */
+/* 字符级输出：printf 每输出一个字符都会回调这里，签名固定不能改 */
 int fputc(int ch, FILE *f)
 {
-    while ((USART1->ISR & 0X40) == 0);    /* 等待上一个字符发送完成 */
-
-    USART1->TDR = (uint8_t)ch;            /* 将要发送的字符 ch 写入到DR寄存器 */
+    (void)f;
+    while ((USART1->ISR & USART_ISR_TC) == 0u)  /* 等 TC(bit6) 置位，等价 0x40 */
+    {
+    }
+    USART1->TDR = (uint8_t)ch;
     return ch;
-    /**/
-    /*(void)f;
-    HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1, 100);
-    return ch;*/
+}
+
+/* ==========================================================================
+ * 三、stdio 底层桩
+ * __use_no_semihosting 的检查覆盖全部半主机入口，链接器一次只报第一个，
+ * 这里一次性把文件层通路收下来，避免补一个再冒一个。
+ * 签名必须与库中声明一致，不要改动参数类型与返回值类型。
+ * ========================================================================== */
+int _sys_open(const char *name, int openmode)
+{
+    (void)name;
+    (void)openmode;
+    return 1;   /* 非负即成功；stdout/stdin/stderr 共用此句柄 */
+}
+
+int _sys_close(int fh)
+{
+    (void)fh;
+    return 0;
+}
+
+int _sys_write(int fh, const unsigned char *buf, unsigned int len, int mode)
+{
+    (void)fh;
+    (void)mode;
+    for (unsigned int i = 0u; i < len; i++)
+    {
+        while ((USART1->ISR & USART_ISR_TC) == 0u)
+        {
+        }
+        USART1->TDR = (uint8_t)buf[i];
+    }
+    return 0;
+}
+
+int _sys_read(int fh, unsigned char *buf, unsigned int len, int mode)
+{
+    (void)fh;
+    (void)buf;
+    (void)len;
+    (void)mode;
+    return 0;
+}
+
+int _sys_istty(int fh)
+{
+    (void)fh;
+    return 1;   /* 按终端处理：不做块缓冲，输出立刻可见 */
+}
+
+int _sys_seek(int fh, long pos)
+{
+    (void)fh;
+    (void)pos;
+    return -1;
+}
+
+int _sys_ensure(int fh)
+{
+    (void)fh;
+    return 0;
+}
+
+long _sys_flen(int fh)
+{
+    (void)fh;
+    return 0L;
+}
+
+/* 退出与字符写：标准库要求存在的两个符号 */
+void _sys_exit(int x)
+{
+    (void)x;
+    for (;;)
+    {
+    }
+}
+
+void _ttywrch(int ch)
+{
+    (void)ch;
 }
 
 /* DMA ??????:?? tail,??????????? */

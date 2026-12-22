@@ -128,12 +128,12 @@ int32_t USER_PHY_Init(user_phy_Object_t *pObj)
     {
 
   /* USER CODE BEGIN PHY_INIT_1 */
-      /* Èí¼þ¸´Î» PHY */
+      /* ï¿½ï¿½ï¿½ï¿½ï¿½Î» PHY */
       if (USER_PHY_SoftwareReset(pObj) == USER_PHY_STATUS_OK)
       {
         uint32_t bcrvalue = 0U;
 
-        /* ÇåËÙ¶È/Ë«¹¤Ñ¡ÔñÎ»£¬Ê¹ÄÜ²¢ÖØÆô×ÔÐ­ÉÌ */
+        /* ï¿½ï¿½ï¿½Ù¶ï¿½/Ë«ï¿½ï¿½Ñ¡ï¿½ï¿½Î»ï¿½ï¿½Ê¹ï¿½Ü²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð­ï¿½ï¿½ */
         if (pObj->IO.ReadReg(pObj->DevAddr, USER_PHY_BCR, &bcrvalue) >= 0)
         {
           bcrvalue &= ~(USER_PHY_BCR_AUTONEGO_EN | USER_PHY_BCR_SPEED_SELECT | USER_PHY_BCR_DUPLEX_MODE);
@@ -455,10 +455,10 @@ int32_t USER_PHY_DisableLoopbackMode(user_phy_Object_t *pObj)
 
 /* USER CODE BEGIN 1 */
 /**
-  * @brief  ÒÔÌ«Íøµ×²ã³õÊ¼»¯£ºETH Ê±ÖÓ¡¢RMII Òý½Å¡¢PHY Ó²¸´Î»¡¢ÖÐ¶ÏÊ¹ÄÜ¡£
-  * @note   ¸²¸Ç HAL µÄÈõ¶¨Òå£¬ÓÉ HAL_ETH_Init() ÄÚ²¿»Øµ÷¡£
-  * @param  heth: ÒÔÌ«Íø¾ä±ú
-  * @retval ÎÞ
+  * @brief  ï¿½ï¿½Ì«ï¿½ï¿½ï¿½×²ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ETH Ê±ï¿½Ó¡ï¿½RMII ï¿½ï¿½ï¿½Å¡ï¿½PHY Ó²ï¿½ï¿½Î»ï¿½ï¿½ï¿½Ð¶ï¿½Ê¹ï¿½Ü¡ï¿½
+  * @note   ï¿½ï¿½ï¿½ï¿½ HAL ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½å£¬ï¿½ï¿½ HAL_ETH_Init() ï¿½Ú²ï¿½ï¿½Øµï¿½ï¿½ï¿½
+  * @param  heth: ï¿½ï¿½Ì«ï¿½ï¿½ï¿½ï¿½ï¿½
+  * @retval ï¿½ï¿½
   */
 void HAL_ETH_MspInit(ETH_HandleTypeDef *heth)
 {
@@ -466,18 +466,18 @@ void HAL_ETH_MspInit(ETH_HandleTypeDef *heth)
 
   if (heth->Instance == ETH)
   {
-    /* Ê¹ÄÜÒÔÌ«ÍøÍâÉèÊ±ÖÓ */
+    /* Ê¹ï¿½ï¿½ï¿½ï¿½Ì«ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ */
     __HAL_RCC_ETH1MAC_CLK_ENABLE();
     __HAL_RCC_ETH1TX_CLK_ENABLE();
     __HAL_RCC_ETH1RX_CLK_ENABLE();
 
-    /* Ê¹ÄÜ RMII Ïà¹Ø GPIO Ê±ÖÓ */
+    /* Ê¹ï¿½ï¿½ RMII ï¿½ï¿½ï¿½ GPIO Ê±ï¿½ï¿½ */
     __HAL_RCC_GPIOA_CLK_ENABLE();
     __HAL_RCC_GPIOB_CLK_ENABLE();
     __HAL_RCC_GPIOC_CLK_ENABLE();
     __HAL_RCC_GPIOG_CLK_ENABLE();
 
-    /* RMII ½Ó¿ÚÒý½Å£º
+    /* RMII ï¿½Ó¿ï¿½ï¿½ï¿½ï¿½Å£ï¿½
        ETH_REF_CLK -> PA1     ETH_MDIO    -> PA2     ETH_CRS_DV -> PA7
        ETH_MDC     -> PC1     ETH_RXD0    -> PC4     ETH_RXD1   -> PC5
        ETH_TX_EN   -> PB11    ETH_TXD0    -> PG13    ETH_TXD1   -> PG14 */
@@ -498,18 +498,18 @@ void HAL_ETH_MspInit(ETH_HandleTypeDef *heth)
     gpio_init_struct.Pin = GPIO_PIN_13 | GPIO_PIN_14;              /* PG13 / PG14 */
     HAL_GPIO_Init(GPIOG, &gpio_init_struct);
 
-    /* MDIO Ê±ÖÓ·¶Î§£¨°´ HCLK ·ÖÆµ£© */
+    /* MDIO Ê±ï¿½Ó·ï¿½Î§ï¿½ï¿½ï¿½ï¿½ HCLK ï¿½ï¿½Æµï¿½ï¿½ */
     HAL_ETH_SetMDIOClockRange(heth);
 
-    /* YT8512C Ó²¸´Î»£ºPCF8574 µÄ P7 Êä³öµÍµçÆ½¸´Î»£¬¸ßµçÆ½ÊÍ·Å£¨ÕýµãÔ­×ÓÐÂ°å¿¨Ê±Ðò£©
-       ×¢Òâ£ºdelay_ms ÒÀÀµ delay_init()£¬ÐèÒÑÔÚÊ±ÖÓÊ÷ÅäÖÃÍê³Éºóµ÷ÓÃ */
+    /* YT8512C Ó²ï¿½ï¿½Î»ï¿½ï¿½PCF8574 ï¿½ï¿½ P7 ï¿½ï¿½ï¿½ï¿½Íµï¿½Æ½ï¿½ï¿½Î»ï¿½ï¿½ï¿½ßµï¿½Æ½ï¿½Í·Å£ï¿½ï¿½ï¿½ï¿½ï¿½Ô­ï¿½ï¿½ï¿½Â°å¿¨Ê±ï¿½ï¿½
+       ×¢ï¿½â£ºdelay_ms ï¿½ï¿½ï¿½ï¿½ delay_init()ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Éºï¿½ï¿½ï¿½ï¿½ */
     (void)pcf8574_init();
     pcf8574_write_bit(ETH_RESET_IO, 0U);
     delay_ms(100);
     pcf8574_write_bit(ETH_RESET_IO, 1U);
     delay_ms(100);
 
-    /* ÒÔÌ«ÍøÈ«¾ÖÖÐ¶Ï£ºÓÅÏÈ¼¶ 6£¨²»µÍÓÚ 5£¬»Øµ÷ÖÐµ÷ÓÃ osSemaphoreRelease£© */
+    /* ï¿½ï¿½Ì«ï¿½ï¿½È«ï¿½ï¿½ï¿½Ð¶Ï£ï¿½ï¿½ï¿½ï¿½È¼ï¿½ 6ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 5ï¿½ï¿½ï¿½Øµï¿½ï¿½Ðµï¿½ï¿½ï¿½ osSemaphoreReleaseï¿½ï¿½ */
     HAL_NVIC_SetPriority(ETH_IRQn, 6, 0);
     HAL_NVIC_EnableIRQ(ETH_IRQn);
   }

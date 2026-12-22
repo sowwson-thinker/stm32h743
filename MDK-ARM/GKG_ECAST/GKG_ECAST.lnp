@@ -69,6 +69,7 @@
 "gkg_ecast\ecat_hw_h743.o"
 "gkg_ecast\motor_h743.o"
 "gkg_ecast\adc_pressure.o"
+"gkg_ecast\tcp_server.o"
 "gkg_ecast\ethernetif.o"
 "gkg_ecast\eth_custom_phy_interface.o"
 "gkg_ecast\lwip.o"
@@ -157,7 +158,7 @@
 "gkg_ecast\nd6.o"
 "gkg_ecast\sys_arch.o"
 "gkg_ecast\mqtt.o"
---library_type=microlib --strict --scatter "GKG_ECAST\GKG_ECAST.sct"
+--strict --scatter ".\GKG_ECAST_app.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers
 --list "GKG_ECAST.map" -o GKG_ECAST\GKG_ECAST.axf

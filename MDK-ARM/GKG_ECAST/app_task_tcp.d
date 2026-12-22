@@ -83,4 +83,5 @@ gkg_ecast/app_task_tcp.o: ..\Core\App\app_task_tcp.c ..\Core\Inc\main.h \
   ..\Middlewares\Third_Party\LwIP\system\arch\sys_arch.h \
   ..\Drivers\CMSIS\RTOS2\Include\cmsis_os2.h ..\LWIP\Target\ethernetif.h \
   ..\Middlewares\Third_Party\FreeRTOS\Source\CMSIS_RTOS_V2\cmsis_os.h \
-  ..\Middlewares\Third_Party\LwIP\src\include\lwip\tcpip.h
+  ..\Middlewares\Third_Party\LwIP\src\include\lwip\tcpip.h \
+  ..\Core\App\tcp_server_c.h
