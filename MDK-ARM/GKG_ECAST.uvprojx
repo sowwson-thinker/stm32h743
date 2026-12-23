@@ -2168,56 +2168,6 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>EtherCAT_SSC</GroupName>
-          <Files>
-            <File>
-              <FileName>el9800hw.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Core\Ethercat\Port\el9800hw.c</FilePath>
-            </File>
-            <File>
-              <FileName>coeappl.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Core\Ethercat\Src\coeappl.c</FilePath>
-            </File>
-            <File>
-              <FileName>ecatappl.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Core\Ethercat\Src\ecatappl.c</FilePath>
-            </File>
-            <File>
-              <FileName>ecatcoe.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Core\Ethercat\Src\ecatcoe.c</FilePath>
-            </File>
-            <File>
-              <FileName>ecatslv.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Core\Ethercat\Src\ecatslv.c</FilePath>
-            </File>
-            <File>
-              <FileName>GKG.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Core\Ethercat\Src\GKG.c</FilePath>
-            </File>
-            <File>
-              <FileName>mailbox.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Core\Ethercat\Src\mailbox.c</FilePath>
-            </File>
-            <File>
-              <FileName>objdef.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Core\Ethercat\Src\objdef.c</FilePath>
-            </File>
-            <File>
-              <FileName>sdoserv.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Core\Ethercat\Src\sdoserv.c</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
           <GroupName>App</GroupName>
           <Files>
             <File>
