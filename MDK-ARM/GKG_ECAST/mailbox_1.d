@@ -1,9 +1,11 @@
-gkg_ecast/sdoserv.o: ..\Core\Ethercat\Src\sdoserv.c \
-  ..\Core\Ethercat\Inc\ecat_def.h \
+gkg_ecast/mailbox_1.o: ..\Middlewares\Third_Party\Ethercat\Src\mailbox.c \
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecat_def.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdlib.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\string.h \
-  ..\Core\Ethercat\Inc\ecatslv.h ..\Core\Ethercat\Inc\ecat_def.h \
-  ..\Core\Ethercat\Inc\el9800hw.h ..\Core\Ethercat\Inc\esc.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecatslv.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecat_def.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\el9800hw.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\esc.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h \
   ..\Core\Inc\stm32h7xx_hal_conf.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc.h \
@@ -48,6 +50,6 @@ gkg_ecast/sdoserv.o: ..\Core\Ethercat\Src\sdoserv.c \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart_ex.h \
   ..\Core\App\ecat_hw_h743.h ..\Core\Inc\spi.h ..\Core\Inc\main.h \
-  ..\Core\Inc\tim.h ..\Core\Ethercat\Inc\objdef.h \
-  ..\Core\Ethercat\Inc\sdoserv.h ..\Core\Ethercat\Inc\ecatcoe.h \
-  ..\Core\Ethercat\Inc\mailbox.h
+  ..\Core\Inc\tim.h ..\Middlewares\Third_Party\Ethercat\Inc\mailbox.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecatcoe.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\mailbox.h

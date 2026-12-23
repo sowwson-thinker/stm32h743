@@ -53,12 +53,16 @@ gkg_ecast/app_task_ecat.o: ..\Core\App\app_task_ecat.c \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_tim_ex.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart_ex.h \
-  ..\Core\Ethercat\Inc\ecat_def.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecat_def.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdlib.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\string.h \
-  ..\Core\Ethercat\Inc\ecatslv.h ..\Core\Ethercat\Inc\ecat_def.h \
-  ..\Core\Ethercat\Inc\el9800hw.h ..\Core\Ethercat\Inc\esc.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecatslv.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecat_def.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\el9800hw.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\esc.h \
   ..\Core\App\ecat_hw_h743.h ..\Core\Inc\spi.h ..\Core\Inc\tim.h \
-  ..\Core\Ethercat\Inc\ecatappl.h ..\Core\Ethercat\Inc\el9800hw.h \
-  ..\Core\Ethercat\Inc\GKG.h ..\Core\Ethercat\Inc\ecatappl.h \
-  ..\Core\Ethercat\Inc\GKGObjects.h
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecatappl.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\el9800hw.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\GKG.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecatappl.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\GKGObjects.h

@@ -1,8 +1,11 @@
-gkg_ecast/ecatslv.o: ..\Core\Ethercat\Src\ecatslv.c \
-  ..\Core\Ethercat\Inc\ecatslv.h ..\Core\Ethercat\Inc\ecat_def.h \
+gkg_ecast/ecatappl_1.o: \
+  ..\Middlewares\Third_Party\Ethercat\Src\ecatappl.c \
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecatslv.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecat_def.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdlib.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\string.h \
-  ..\Core\Ethercat\Inc\el9800hw.h ..\Core\Ethercat\Inc\esc.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\el9800hw.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\esc.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h \
   ..\Core\Inc\stm32h7xx_hal_conf.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc.h \
@@ -47,9 +50,14 @@ gkg_ecast/ecatslv.o: ..\Core\Ethercat\Src\ecatslv.c \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart_ex.h \
   ..\Core\App\ecat_hw_h743.h ..\Core\Inc\spi.h ..\Core\Inc\main.h \
-  ..\Core\Inc\tim.h ..\Core\Ethercat\Inc\ecatappl.h \
-  ..\Core\Ethercat\Inc\mailbox.h ..\Core\Ethercat\Inc\ecatcoe.h \
-  ..\Core\Ethercat\Inc\mailbox.h ..\Core\Ethercat\Inc\objdef.h \
-  ..\Core\Ethercat\Inc\sdoserv.h ..\Core\Ethercat\Inc\ecatcoe.h \
-  ..\Core\Ethercat\Inc\GKG.h ..\Core\Ethercat\Inc\ecatappl.h \
-  ..\Core\Ethercat\Inc\GKGObjects.h
+  ..\Core\Inc\tim.h ..\Middlewares\Third_Party\Ethercat\Inc\ecatappl.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\coeappl.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\objdef.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\sdoserv.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecatcoe.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\mailbox.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\applInterface.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecatslv.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecatappl.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\GKG.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\GKGObjects.h
