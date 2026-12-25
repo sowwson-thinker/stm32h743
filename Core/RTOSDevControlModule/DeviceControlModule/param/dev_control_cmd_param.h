@@ -5,7 +5,7 @@
 //
 //   GKG.Robot/CategoryBasicDevControl/DevControlCmdParamCategoryBasic.cs
 //   GKG.Robot/CategoryADevControl/DevControlCmdParamCategoryA.cs
-//   GKG/MotionCalculateParameters.cs        （MotionInstructionBase 及其派生）
+//   GKG/AxisCalculateParameters.cs        （AxisInstructionBase 及其派生）
 //
 // 为什么要有这一层：
 //   TCP 报文本身仍是 JSON（与上位机的 CallForMMProcessCommand 外壳一致），
@@ -41,7 +41,7 @@ public:
 };
 
 // ---------------------------------------------------------------------------
-// 内层运动指令结构，对应 G5 MotionInstructionBase 的派生（MotionCalculateParameters.cs）
+// 内层运动指令结构，对应 G5 AxisInstructionBase 的派生（AxisCalculateParameters.cs）
 // ---------------------------------------------------------------------------
 
 /// 绝对运动指令，对应 AbsoluteMoveInstruction
@@ -68,10 +68,10 @@ struct ContinueMoveInstruction {
 };
 
 /// 停止运动指令，对应 StopMoveInstruction。
-/// stopType 取 G5 MotionControlAxisStopTypeConstants：0=ImmediateStop，1=DecelerationStop。
+/// stopType 取 G5 AxisControlAxisStopTypeConstants：0=ImmediateStop，1=DecelerationStop。
 struct StopMoveInstruction {
     std::string logicAxis;              // 逻辑轴 GUID
-    int motionControlAxisStopType = 0;  // 默认 0：立即停止
+    int axisControlAxisStopType = 0;  // 默认 0：立即停止
 };
 
 // ---------------------------------------------------------------------------
@@ -291,7 +291,7 @@ public:
 // CategoryA 高级运控指令参数（4 条）
 //
 // 对应 A 类运控卡的连续插补 / 位置比较。这些指令的 CommandParam 子结构
-// （ContinuousInterpolationMotionCmdParam / PositionComparison2DCmdParam ...）
+// （ContinuousInterpolationAxisCmdParam / PositionComparison2DCmdParam ...）
 // 在 G5 里结构很重，这里同样用一个 A 类指令参数结构承载现场实际下发字段，
 // 需要更多字段时在此一处扩展。
 // ---------------------------------------------------------------------------
@@ -304,8 +304,8 @@ struct CategoryACommandParam {
     double acceleration = 0.0;           // 加速度
 };
 
-/// 连续插补运动参数，对应 ContinuousInterpolationMotion_Param
-class ContinuousInterpolationMotion_Param : public DevControlCmdParamBase {
+/// 连续插补运动参数，对应 ContinuousInterpolationAxis_Param
+class ContinuousInterpolationAxis_Param : public DevControlCmdParamBase {
 public:
     CategoryACommandParam commandParam;
 };
@@ -332,9 +332,9 @@ public:
 // 系统配置指令参数（本框架的电气配置通道，非 G5 运动业务指令）
 // ---------------------------------------------------------------------------
 
-/// 增量注册运控卡参数（对应 SystemConfigCmdIDs::RegisterMotionCard）
+/// 增量注册运控卡参数（对应 SystemConfigCmdIDs::RegisterAxisCard）
 /// 注意：参数里【不存在】总线维度 —— 走哪条通信方式由装配期的项目配置决定。
-class RegisterMotionCard_Param : public DevControlCmdParamBase {
+class RegisterAxisCard_Param : public DevControlCmdParamBase {
 public:
     std::string cardGuid;                 // 卡 GUID
     std::string cardName;                 // 卡名称（日志用）

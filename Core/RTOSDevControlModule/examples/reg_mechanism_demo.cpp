@@ -88,7 +88,7 @@ private:
     std::map<std::string, DevControlCmdFactory> factories_;  // ★ 唯一存储位置
 };
 
-// ---- 5. 注册模板（对应 motion.cpp 的 reg<T>，逐行同构）--------------------
+// ---- 5. 注册模板（对应 axis.cpp 的 reg<T>，逐行同构）--------------------
 template <typename T>
 void reg(DevControlCmdPluginManager& pm) {
     std::cout << "  调用 reg<" << typeid(T).name() << ">(pm)\n";  // 仅为演示打印
@@ -103,7 +103,7 @@ void reg(DevControlCmdPluginManager& pm) {
     std::cout << "    第3步 注册完成\n";
 }
 
-void registerMotionCommands(DevControlCmdPluginManager& pm) {
+void registerAxisCommands(DevControlCmdPluginManager& pm) {
     reg<CmdSingleAxisAbsoluteMove>(pm);
     reg<CmdSingleAxisRelativeMove>(pm);
     reg<CmdSingleAxisGoHome>(pm);
@@ -118,7 +118,7 @@ int main() {
     DevControlCmdPluginManager pm;
 
     std::cout << "=== 阶段一：装配期注册（对应 init() -> registerBuiltinCommands）===\n\n";
-    registerMotionCommands(pm);
+    registerAxisCommands(pm);
 
     std::cout << "\n=== 阶段二：注册结束后先看一眼表 ===\n";
     pm.dump();

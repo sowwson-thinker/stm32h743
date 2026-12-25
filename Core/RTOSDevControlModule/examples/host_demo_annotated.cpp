@@ -45,7 +45,7 @@
 #include "NetworkModule/object/comm_object.h"                     // 通讯对象：字节流→分帧→协议→派发
 #include "NetworkModule/frame/frame_codec.h"                     // 分帧编解码器：长度前缀+JSON
 #include "CommonModule/json/mini_json.h"                         // 自带 JSON：解析与取值
-#include "MotionCardModule/platform/sim/host_platform_build.h"       // 主机端"虚拟模块"装配函数
+#include "AxisCardModule/platform/sim/host_platform_build.h"       // 主机端"虚拟模块"装配函数
 #include "NetworkModule/transport/posix/posix_tcp_server.h"          // POSIX TCP 服务（真机换 port/stm32）
 
 // 【语法点 ①续】using 指令：把命名空间 RTOSDevControlModule 里的名字"引入当前作用域"，
@@ -305,7 +305,7 @@ int main(int argc, char** argv) {
 //
 //   3) 装配
 //        主机：host::makeVirtualModule() 造虚拟卡/设备/视觉
-//        真机：MotionCardModule/platform/stm32/rtosdev_stm32_platform.cpp 落到板载
+//        真机：AxisCardModule/platform/stm32/rtosdev_stm32_platform.cpp 落到板载
 //        motor_* / APP_IO_* / g_pressure，
 //              由 mdk_integration/app_task_tcp_devctrl.c 里 RTOSDEV_Init() + RTOSDEV_TcpStart(9000) 启动。
 //

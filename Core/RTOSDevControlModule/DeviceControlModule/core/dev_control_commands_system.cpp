@@ -4,7 +4,7 @@
 // 指令：
 //   QueryElectricalTopology : 查询当前卡/设备/视觉数量与 GUID 列表（只读诊断，
 //                             任何形态都注册）
-//   RegisterMotionCard / RegisterDevice / RegisterVision
+//   RegisterAxisCard / RegisterDevice / RegisterVision
 //       —— 运行期增量装配指令：默认【裁剪掉】不注册。
 //          本项目的硬件形态由装配期的项目配置决定（见 DeviceControlModule/config/project_parts.hpp
 //          与 project_wiring.hpp 接线表）：接哪些卡、各自走哪条硬件通信方式，
@@ -36,16 +36,16 @@ namespace {
 #if PROJECT_PART_ENABLE_RUNTIME_HW_CONFIG
 
 // ---- 增量注册运控卡 ----
-class CmdRegisterMotionCard : public IDevControlCmd {
+class CmdRegisterAxisCard : public IDevControlCmd {
 public:
-    std::string cmdId() const override { return SystemConfigCmdIDs::RegisterMotionCard; }
+    std::string cmdId() const override { return SystemConfigCmdIDs::RegisterAxisCard; }
 
     std::unique_ptr<DevControlCmdResponseBase> execute(
         DevControlContext& ctx, const DevControlCmdParamBase& param) override {
-        const auto& p = static_cast<const RegisterMotionCard_Param&>(param);
-        auto resp = std::make_unique<RegisterMotionCard_Response>();
+        const auto& p = static_cast<const RegisterAxisCard_Param&>(param);
+        auto resp = std::make_unique<RegisterAxisCard_Response>();
 
-        electric::MotionCardCfg cfg;
+        electric::AxisCardCfg cfg;
         cfg.cardGuid = p.cardGuid;
         cfg.cardName = p.cardName;
         cfg.cardType = p.cardType;
@@ -82,7 +82,7 @@ public:
         ctx.notifyElectricalChanged();  // 刷新逻辑轴绑定表
         ctx.electrical()->callbacks().raise(
             electric::DevControlEventTopic::ConfigChanged,
-            "{\"Kind\":\"MotionCard\",\"CardGuid\":\"" + cfg.cardGuid + "\"}");
+            "{\"Kind\":\"AxisCard\",\"CardGuid\":\"" + cfg.cardGuid + "\"}");
         resp->setOK();
         return resp;
     }
@@ -184,8 +184,8 @@ void registerSystemConfigCommands(DevControlCmdPluginManager& pm) {
 #if PROJECT_PART_ENABLE_RUNTIME_HW_CONFIG
     // 运行期硬件配置指令：仅当项目配置显式打开时才注册（默认关闭）。
     // 默认形态下硬件由装配期的项目配置决定，设备控制指令不参与选择通信方式。
-    pm.registerCmd(SystemConfigCmdIDs::RegisterMotionCard,
-        [] { return std::make_unique<CmdRegisterMotionCard>(); });
+    pm.registerCmd(SystemConfigCmdIDs::RegisterAxisCard,
+        [] { return std::make_unique<CmdRegisterAxisCard>(); });
     pm.registerCmd(SystemConfigCmdIDs::RegisterDevice,
         [] { return std::make_unique<CmdRegisterDevice>(); });
     pm.registerCmd(SystemConfigCmdIDs::RegisterVision,

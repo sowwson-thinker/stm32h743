@@ -15,7 +15,7 @@
 #include <utility>
 
 #include "DeviceControlModule/config/project_parts.hpp"
-#include "MotionCardModule/bus/bus_transport.h"
+#include "AxisCardModule/bus/bus_transport.h"
 
 namespace RTOSDevControlModule {
 namespace hal {

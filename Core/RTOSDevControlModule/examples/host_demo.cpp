@@ -22,7 +22,7 @@
 #include "NetworkModule/object/comm_object.h"
 #include "NetworkModule/frame/frame_codec.h"
 #include "CommonModule/json/mini_json.h"
-#include "MotionCardModule/platform/sim/host_platform_build.h"
+#include "AxisCardModule/platform/sim/host_platform_build.h"
 #include "NetworkModule/transport/posix/posix_tcp_server.h"
 
 using namespace RTOSDevControlModule;
@@ -150,12 +150,12 @@ int runSelftest() {
 
     // 运行期硬件配置指令是否注册，完全由项目配置开关决定
 #if PROJECT_PART_ENABLE_RUNTIME_HW_CONFIG
-    expect(module->executor()->plugins().contains("RegisterMotionCard"),
+    expect(module->executor()->plugins().contains("RegisterAxisCard"),
            "项目配置已打开运行期硬件配置指令");
 #else
-    expect(!run("RegisterMotionCard",
+    expect(!run("RegisterAxisCard",
         "{\"CardGuid\":\"CARD-DEMO-9\",\"CardName\":\"x\","
-        "\"CardType\":\"CIA402_MOTION_CARD\","
+        "\"CardType\":\"CIA402_AXIS_CARD\","
         "\"AxisCount\":1,\"AxisGuid0\":\"AXIS-DEMO-9\",\"AxisIndex0\":0}").first,
         "运行期硬件配置指令已被项目配置裁剪（未注册指令）");
 #endif

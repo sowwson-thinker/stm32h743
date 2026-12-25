@@ -17,7 +17,7 @@
 #include <cstdint>
 #include <map>
 
-#include "MotionCardModule/bus/bus_transport.h"
+#include "AxisCardModule/bus/bus_transport.h"
 
 namespace RTOSDevControlModule {
 namespace hal {

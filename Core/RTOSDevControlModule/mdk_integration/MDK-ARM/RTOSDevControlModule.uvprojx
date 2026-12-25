@@ -404,9 +404,9 @@
               <FilePath>..\RTOSDevControlModule\DeviceControlModule\core\dev_control_cmd_executor.cpp</FilePath>
             </File>
             <File>
-              <FileName>dev_control_commands_motion.cpp</FileName>
+              <FileName>dev_control_commands_axis.cpp</FileName>
               <FileType>8</FileType>
-              <FilePath>..\RTOSDevControlModule\DeviceControlModule\core\dev_control_commands_motion.cpp</FilePath>
+              <FilePath>..\RTOSDevControlModule\DeviceControlModule\core\dev_control_commands_axis.cpp</FilePath>
             </File>
             <File>
               <FileName>dev_control_commands_io.cpp</FileName>
@@ -441,12 +441,12 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>RTOSDevControlModule/MotionCardModule</GroupName>
+          <GroupName>RTOSDevControlModule/AxisCardModule</GroupName>
           <Files>
             <File>
               <FileName>rtosdev_stm32_platform.cpp</FileName>
               <FileType>8</FileType>
-              <FilePath>..\RTOSDevControlModule\MotionCardModule\platform\stm32\rtosdev_stm32_platform.cpp</FilePath>
+              <FilePath>..\RTOSDevControlModule\AxisCardModule\platform\stm32\rtosdev_stm32_platform.cpp</FilePath>
             </File>
           </Files>
         </Group>

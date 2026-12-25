@@ -2,7 +2,7 @@
 
 // ============================================================================
 // 硬件接口层（对应架构图最右侧三个绿色圆形"接口"）
-//   IMotionCardInterface  —— 运控卡接口
+//   IAxisCardInterface  —— 运控卡接口
 //   IDeviceInterface      —— 设备接口（数字/模拟 IO、压力等过程量）
 //   IVisionInterface      —— 视觉分析接口（本板未接相机，提供占位实现）
 //
@@ -10,7 +10,7 @@
 //   * 只表达"能做什么"，不绑定 STM32 / PC / 具体芯片；
 //   * 所有方法返回 int：0 = 成功，非 0 = 错误码（与 C# 运控卡返回码语义一致）；
 //   * 真机上由 STM32 实现类落到 motor_h743 / app_io / adc_pressure / EtherCAT PDO；
-//     PC 仿真由 VirtualMotionCard 等实现，便于无硬件验证整条命令链路。
+//     PC 仿真由 VirtualAxisCard 等实现，便于无硬件验证整条命令链路。
 // ============================================================================
 
 #include <cstdint>
@@ -35,16 +35,16 @@ enum StopType : uint8_t {
     STOP_EMG   = 1,  // 急停
 };
 
-// 运动类型（对应 MotionType 参数：0 相对 / 1 绝对）
-enum MotionType : uint8_t {
+// 运动类型（对应 AxisType 参数：0 相对 / 1 绝对）
+enum AxisType : uint8_t {
     MOVE_RELATIVE = 0,
     MOVE_ABSOLUTE = 1,
 };
 
 /// 运控卡接口：一张卡可含多轴。单位：位置 user unit，速度 user unit/s。
-class IMotionCardInterface {
+class IAxisCardInterface {
 public:
-    virtual ~IMotionCardInterface() = default;
+    virtual ~IAxisCardInterface() = default;
 
     virtual std::string cardGuid() const = 0;
     virtual int axisCount() const = 0;

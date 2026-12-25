@@ -7362,11 +7362,6 @@
               <FilePath>..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_commands_io.cpp</FilePath>
             </File>
             <File>
-              <FileName>dev_control_commands_motion.cpp</FileName>
-              <FileType>8</FileType>
-              <FilePath>..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_commands_motion.cpp</FilePath>
-            </File>
-            <File>
               <FileName>dev_control_commands_rfid.cpp</FileName>
               <FileType>8</FileType>
               <FilePath>..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_commands_rfid.cpp</FilePath>
@@ -7386,6 +7381,11 @@
               <FileType>8</FileType>
               <FilePath>..\Core\RTOSDevControlModule\DeviceControlModule\param\dev_control_param_binder.cpp</FilePath>
             </File>
+            <File>
+              <FileName>dev_control_commands_axis.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_commands_axis.cpp</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -7399,12 +7399,12 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>RTOSDevControlModule/MotionCardModule</GroupName>
+          <GroupName>RTOSDevControlModule/AxisCardModule</GroupName>
           <Files>
             <File>
               <FileName>rtosdev_stm32_platform.cpp</FileName>
               <FileType>8</FileType>
-              <FilePath>..\Core\RTOSDevControlModule\MotionCardModule\platform\stm32\rtosdev_stm32_platform.cpp</FilePath>
+              <FilePath>..\Core\RTOSDevControlModule\AxisCardModule\platform\stm32\rtosdev_stm32_platform.cpp</FilePath>
             </File>
           </Files>
         </Group>

@@ -13,7 +13,7 @@
 //   project_wiring.hpp   —— 装配期声明：本项目实际接了哪些卡/设备/视觉，各走哪条方式。
 // 二者不一致会在编译期被下面的 static_assert 直接拦下。
 //
-// 关键点：硬件通信方式在这里确定，设备控制指令只落到统一接口（IMotionCardInterface
+// 关键点：硬件通信方式在这里确定，设备控制指令只落到统一接口（IAxisCardInterface
 // 等），不携带总线维度，也不参与"用哪条总线"的决策。
 // ============================================================================
 
@@ -60,20 +60,20 @@ struct VisionWiring {
 #if defined(RTOSDEV_TARGET_POSIX)
 
 // ------------------------- 主机（PC 仿真）项目形态 -------------------------
-inline constexpr CardWiring kMotionCards[] = {
+inline constexpr CardWiring kAxisCards[] = {
     // 板级脉冲卡：片内直连，不经总线传输层（型号由板级平台注册）
     {"CARD-G5-0001", "虚拟脉冲步进轴卡", "STEP_PULSE",
      BusKind::BoardDirect, 0, 0u, 0u, 1000.0, 2,
      {{"AXIS-Z-0001", "Z", 0}, {"AXIS-Y-0001", "Y", 1}}},
 #if PROJECT_PART_ENABLE_BUS_ETHERCAT
     // EtherCAT 卡：对象字典按从站过程映像寻址
-    {"CARD-ECAT-0001", "EtherCAT CiA402 卡", "CIA402_MOTION_CARD",
+    {"CARD-ECAT-0001", "EtherCAT CiA402 卡", "CIA402_AXIS_CARD",
      BusKind::Ethercat, 7, 0u, 0u, 10000.0, 2,
      {{"AXIS-ECAT-0", "X", 0}, {"AXIS-ECAT-1", "Y", 1}}},
 #endif
 #if PROJECT_PART_ENABLE_BUS_PARALLEL
     // 并行总线（FMC）卡：对象索引换算成寄存器窗口字节偏移
-    {"CARD-FMC-0001", "并口 CiA402 卡", "CIA402_MOTION_CARD",
+    {"CARD-FMC-0001", "并口 CiA402 卡", "CIA402_AXIS_CARD",
      BusKind::Parallel, 1, 0x60000000u, 16384u, 1000.0, 1,
      {{"AXIS-FMC-0", "X", 0}, {nullptr, nullptr, 0}}},
 #endif
@@ -88,20 +88,20 @@ inline constexpr VisionWiring kVisions[] = {
 #else
 
 // ------------------------- 真机（STM32）项目形态 -------------------------
-inline constexpr CardWiring kMotionCards[] = {
+inline constexpr CardWiring kAxisCards[] = {
     // 板级脉冲步进卡：真机由定时器直驱（motor_h743），不经总线传输层
     {"CARD-GKG-0001", "GKG 脉冲步进轴卡", "STEP_PULSE",
      BusKind::BoardDirect, 0, 0u, 0u, 1000.0, 1,
      {{"AXIS-Z-0001", "Z", 0}, {nullptr, nullptr, 0}}},
 #if PROJECT_PART_ENABLE_BUS_ETHERCAT
     // EtherCAT 卡：接上真实从站后，底层读写换成 ESC 过程映像访问
-    {"CARD-ECAT-0001", "EtherCAT CiA402 卡", "CIA402_MOTION_CARD",
+    {"CARD-ECAT-0001", "EtherCAT CiA402 卡", "CIA402_AXIS_CARD",
      BusKind::Ethercat, 7, 0u, 0u, 10000.0, 2,
      {{"AXIS-ECAT-0", "X", 0}, {"AXIS-ECAT-1", "Y", 1}}},
 #endif
 #if PROJECT_PART_ENABLE_BUS_PARALLEL
     // 并行总线（FMC）卡：底层读写换成寄存器窗口内存映射访问
-    {"CARD-FMC-0001", "并口 CiA402 卡", "CIA402_MOTION_CARD",
+    {"CARD-FMC-0001", "并口 CiA402 卡", "CIA402_AXIS_CARD",
      BusKind::Parallel, 1, 0x60000000u, 16384u, 1000.0, 1,
      {{"AXIS-FMC-0", "X", 0}, {nullptr, nullptr, 0}}},
 #endif
@@ -115,14 +115,14 @@ inline constexpr VisionWiring kVisions[] = {
 
 #endif  // RTOSDEV_TARGET_POSIX
 
-inline constexpr int kMotionCardCount = int(sizeof(kMotionCards) / sizeof(kMotionCards[0]));
+inline constexpr int kAxisCardCount = int(sizeof(kAxisCards) / sizeof(kAxisCards[0]));
 inline constexpr int kDeviceCount     = int(sizeof(kDevices) / sizeof(kDevices[0]));
 inline constexpr int kVisionCount     = int(sizeof(kVisions) / sizeof(kVisions[0]));
 
 /// 编译期约束：接线表里用到的通信方式必须在 project_parts.hpp 里被启用
 inline constexpr bool wiringBusesEnabled() {
-    for (int i = 0; i < kMotionCardCount; ++i) {
-        if (!busEnabled(kMotionCards[i].bus)) return false;
+    for (int i = 0; i < kAxisCardCount; ++i) {
+        if (!busEnabled(kAxisCards[i].bus)) return false;
     }
     return true;
 }

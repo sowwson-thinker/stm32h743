@@ -1,7 +1,7 @@
 #pragma once
 
 // ============================================================================
-// CiA402 运控卡接口实现（hal::IMotionCardInterface 的一个实现类）
+// CiA402 运控卡接口实现（hal::IAxisCardInterface 的一个实现类）
 //
 // 作用：把"运控卡接口"的 15 个虚函数翻译成 CiA402 对象字典的读写，
 //       再经 IBusTransport 落到具体总线（EtherCAT / FMC 并口）。
@@ -20,19 +20,19 @@
 #include <memory>
 #include <string>
 
-#include "MotionCardModule/bus/bus_transport.h"
-#include "MotionCardModule/interface/hardware_interface.h"
+#include "AxisCardModule/bus/bus_transport.h"
+#include "AxisCardModule/interface/hardware_interface.h"
 #include "CommonModule/os/os_time.h"
 
 namespace RTOSDevControlModule {
 namespace hal {
 
-class Cia402MotionCard : public IMotionCardInterface {
+class Cia402AxisCard : public IAxisCardInterface {
 public:
     /// 轴间对象偏移步长：默认 0x100，0x100 步长下 16 轴仍落在 0x6000~0x6FFF 内
     static constexpr uint32_t kAxisObjectStride = 0x100u;
 
-    Cia402MotionCard(std::string guid, int axes, std::unique_ptr<IBusTransport> bus,
+    Cia402AxisCard(std::string guid, int axes, std::unique_ptr<IBusTransport> bus,
                      double pulsePerUnit = 1000.0)
         : guid_(std::move(guid)), n_(axes), bus_(std::move(bus)),
           ppu_(pulsePerUnit > 0.0 ? pulsePerUnit : 1000.0) {}

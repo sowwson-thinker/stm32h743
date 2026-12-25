@@ -234,12 +234,12 @@ void registerBuiltinParamBinders(DevControlParamBinder& b) {
         auto sp = std::make_unique<SingleAxisStop_Param>();
         ParamView v(p);
         sp->commandParam.logicAxis = v.str("LogicAxis");
-        // G5：StopMoveInstruction.MotionControlAxisStopType（0 立即停 / 1 减速停）
-        if (v.has("MotionControlAxisStopType")) {
-            sp->commandParam.motionControlAxisStopType = v.i32("MotionControlAxisStopType", 0);
+        // G5：StopMoveInstruction.AxisControlAxisStopType（0 立即停 / 1 减速停）
+        if (v.has("AxisControlAxisStopType")) {
+            sp->commandParam.axisControlAxisStopType = v.i32("AxisControlAxisStopType", 0);
         } else if (v.has("Emergency")) {
             // 兼容历史 Emergency 布尔：急停 -> 立即停(0)，否则减速停(1)
-            sp->commandParam.motionControlAxisStopType = v.boolean("Emergency", false) ? 0 : 1;
+            sp->commandParam.axisControlAxisStopType = v.boolean("Emergency", false) ? 0 : 1;
         }
         requireValue(*sp, !sp->commandParam.logicAxis.empty(),
                      "缺少参数LogicAxis（逻辑轴GUID）");
@@ -412,8 +412,8 @@ void registerBuiltinParamBinders(DevControlParamBinder& b) {
         return sp;                                                           \
     })
 
-    BIND_CATEGORY_A(ContinuousInterpolationMotion,
-                    DevControlCategoryACmdIDs::ContinuousInterpolationMotion);
+    BIND_CATEGORY_A(ContinuousInterpolationAxis,
+                    DevControlCategoryACmdIDs::ContinuousInterpolationAxis);
     BIND_CATEGORY_A(PositionComparison2D,
                     DevControlCategoryACmdIDs::PositionComparison2D);
     BIND_CATEGORY_A(ManualPositionComparison,
@@ -426,8 +426,8 @@ void registerBuiltinParamBinders(DevControlParamBinder& b) {
     // ------------------------------------------------------------------
     // 系统配置（3 条）
     // ------------------------------------------------------------------
-    b.reg(SystemConfigCmdIDs::RegisterMotionCard, [](const gf::Json& p) {
-        auto sp = std::make_unique<RegisterMotionCard_Param>();
+    b.reg(SystemConfigCmdIDs::RegisterAxisCard, [](const gf::Json& p) {
+        auto sp = std::make_unique<RegisterAxisCard_Param>();
         ParamView v(p);
         sp->cardGuid = v.str("CardGuid");
         sp->cardName = v.str("CardName");

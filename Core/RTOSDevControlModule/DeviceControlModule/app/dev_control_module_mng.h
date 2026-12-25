@@ -26,7 +26,7 @@
 #include "DeviceControlModule/electric/module_electrical_manager.h"
 #include "DeviceControlModule/factory/driver_factories.h"
 #include "DeviceControlModule/param/dev_control_cmd_response.h"
-#include "MotionCardModule/interface/hardware_platform.h"
+#include "AxisCardModule/interface/hardware_platform.h"
 
 namespace RTOSDevControlModule {
 namespace app {
@@ -44,18 +44,18 @@ public:
     // 按配置构建驱动、建执行器。
     // 返回 true 至少成功创建一张运控卡；失败信息写入 errMsg。
     //
-    // 扩展方式：换新卡型时，可在 init 前经 electrical()->registerMotionInterface
+    // 扩展方式：换新卡型时，可在 init 前经 electrical()->registerAxisInterface
     // 直接向工厂注册新型号接口实现；也可仅在 platform 注册类型构造器。运行期还可
-    // 通过系统配置指令 RegisterMotionCard/RegisterDevice/RegisterVision 下发配置
+    // 通过系统配置指令 RegisterAxisCard/RegisterDevice/RegisterVision 下发配置
     // 增量注册，无需改动命令层。
     bool init(std::string& errMsg) {
         using namespace electric;
         ensureElectrical();  // 复用 init 前可能已注册的接口实现
 
         // 平台兜底：工厂接口注册表未命中时，向板级硬件平台要接口实现。
-        electrical_->setMotionFallback(
-            [this](const MotionCardCfg& c) -> hal::IMotionCardInterface* {
-                return platform_->spawnMotion(c.cardType, c.cardGuid).release();
+        electrical_->setAxisFallback(
+            [this](const AxisCardCfg& c) -> hal::IAxisCardInterface* {
+                return platform_->spawnAxis(c.cardType, c.cardGuid).release();
             });
         electrical_->setDeviceFallback(
             [this](const DeviceCfg& c) -> hal::IDeviceInterface* {
@@ -113,10 +113,10 @@ public:
 
     // ---- 可扩展入口（任意设备/模块调用）----
     /// 注册一种运控卡型号的接口实现（换新卡时只注册这一次 + 下发配置）。
-    void registerMotionInterface(const std::string& type,
-                                 electric::MotionInterfaceMaker maker) {
+    void registerAxisInterface(const std::string& type,
+                                 electric::AxisInterfaceMaker maker) {
         ensureElectrical();
-        electrical_->registerMotionInterface(type, std::move(maker));
+        electrical_->registerAxisInterface(type, std::move(maker));
     }
     void registerDeviceInterface(const std::string& type,
                                  electric::DeviceInterfaceMaker maker) {

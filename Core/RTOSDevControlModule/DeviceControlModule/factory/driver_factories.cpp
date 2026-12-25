@@ -14,31 +14,31 @@ namespace RTOSDevControlModule {
 namespace electric {
 
 // ------------------------------ 运控卡工厂 --------------------------------
-hal::IMotionCardInterface*
-MotionCardDriverFactory::resolveInterface(const MotionCardCfg& cfg) {
+hal::IAxisCardInterface*
+AxisCardDriverFactory::resolveInterface(const AxisCardCfg& cfg) {
     auto it = makers_.find(cfg.cardType);
     if (it != makers_.end() && it->second) {
-        std::unique_ptr<hal::IMotionCardInterface> p(it->second(cfg));
+        std::unique_ptr<hal::IAxisCardInterface> p(it->second(cfg));
         if (!p) return nullptr;
-        hal::IMotionCardInterface* raw = p.get();
+        hal::IAxisCardInterface* raw = p.get();
         owned_.push_back(std::move(p));
         return raw;
     }
     if (fallback_) {
-        std::unique_ptr<hal::IMotionCardInterface> p(fallback_(cfg));
+        std::unique_ptr<hal::IAxisCardInterface> p(fallback_(cfg));
         if (!p) return nullptr;
-        hal::IMotionCardInterface* raw = p.get();
+        hal::IAxisCardInterface* raw = p.get();
         owned_.push_back(std::move(p));
         return raw;
     }
     return nullptr;
 }
 
-std::shared_ptr<MotionCardDriver>
-MotionCardDriverFactory::create(const MotionCardCfg& cfg) {
-    hal::IMotionCardInterface* iface = resolveInterface(cfg);
+std::shared_ptr<AxisCardDriver>
+AxisCardDriverFactory::create(const AxisCardCfg& cfg) {
+    hal::IAxisCardInterface* iface = resolveInterface(cfg);
     if (!iface) return nullptr;
-    auto drv = std::make_shared<MotionCardDriver>(cfg.cardGuid, cfg.cardName, iface);
+    auto drv = std::make_shared<AxisCardDriver>(cfg.cardGuid, cfg.cardName, iface);
     for (const auto& ax : cfg.axes) drv->addAxis(ax);
     return drv;
 }

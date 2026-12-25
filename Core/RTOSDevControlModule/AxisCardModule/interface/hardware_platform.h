@@ -26,18 +26,18 @@ public:
     using VisionMaker = std::function<IVisionInterface*(const std::string& visionType,
                                                         const std::string& visionGuid)>;
 
-    void registerAxisType(const std::string& type, AxisMaker fn) { AxisMakers_[type] = std::move(fn); }
+    void registerAxisType(const std::string& type, AxisMaker fn) { axisMakers_[type] = std::move(fn); }
     void registerDeviceType(const std::string& type, DeviceMaker fn) { deviceMakers_[type] = std::move(fn); }
     void registerVisionType(const std::string& type, VisionMaker fn) { visionMakers_[type] = std::move(fn); }
 
-    bool hasAxisType(const std::string& type) const { return AxisMakers_.count(type) != 0; }
+    bool hasAxisType(const std::string& type) const { return axisMakers_.count(type) != 0; }
     bool hasDeviceType(const std::string& type) const { return deviceMakers_.count(type) != 0; }
     bool hasVisionType(const std::string& type) const { return visionMakers_.count(type) != 0; }
 
     std::unique_ptr<IAxisCardInterface> spawnAxis(const std::string& type,
                                                       const std::string& guid) {
-        auto it = AxisMakers_.find(type);
-        if (it == AxisMakers_.end()) return nullptr;
+        auto it = axisMakers_.find(type);
+        if (it == axisMakers_.end()) return nullptr;
         return std::unique_ptr<IAxisCardInterface>(it->second(type, guid));
     }
     std::unique_ptr<IDeviceInterface> spawnDevice(const std::string& type,
@@ -54,7 +54,7 @@ public:
     }
 
 private:
-    std::map<std::string, AxisMaker> AxisMakers_;
+    std::map<std::string, AxisMaker> axisMakers_;
     std::map<std::string, DeviceMaker> deviceMakers_;
     std::map<std::string, VisionMaker> visionMakers_;
 };

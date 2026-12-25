@@ -44,7 +44,7 @@ public:
     virtual bool blocking() const { return false; }
 
     /// 所需运控卡类别（base / A），默认基础类别
-    virtual const char* motionCategory() const { return "base"; }
+    virtual const char* axisCategory() const { return "base"; }
 
     /// 执行指令，返回本指令对应的强类型响应对象。
     /// param 已由 DevControlParamBinder 在通讯边界绑定为本指令的 *_Param 类型，

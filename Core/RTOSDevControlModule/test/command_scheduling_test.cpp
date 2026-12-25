@@ -16,7 +16,7 @@
 #include "CommonModule/json/mini_json.h"
 #include "CommonModule/os/os_priority.h"
 #include "DeviceControlModule/config/project_parts.hpp"
-#include "MotionCardModule/platform/sim/host_platform_build.h"
+#include "AxisCardModule/platform/sim/host_platform_build.h"
 #include "NetworkModule/frame/frame_codec.h"
 #include "NetworkModule/object/comm_object.h"
 #include "NetworkModule/scheduler/command_channel.h"

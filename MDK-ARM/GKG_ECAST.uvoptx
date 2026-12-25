@@ -859,7 +859,7 @@
 
   <Group>
     <GroupName>App</GroupName>
-    <tvExp>0</tvExp>
+    <tvExp>1</tvExp>
     <tvExpOptDlg>0</tvExpOptDlg>
     <cbSel>0</cbSel>
     <RteFlg>0</RteFlg>
@@ -2238,18 +2238,6 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_commands_motion.cpp</PathWithFileName>
-      <FilenameWithoutPath>dev_control_commands_motion.cpp</FilenameWithoutPath>
-      <RteFlg>0</RteFlg>
-      <bShared>0</bShared>
-    </File>
-    <File>
-      <GroupNumber>12</GroupNumber>
-      <FileNumber>165</FileNumber>
-      <FileType>8</FileType>
-      <tvExp>0</tvExp>
-      <tvExpOptDlg>0</tvExpOptDlg>
-      <bDave2>0</bDave2>
       <PathWithFileName>..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_commands_rfid.cpp</PathWithFileName>
       <FilenameWithoutPath>dev_control_commands_rfid.cpp</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
@@ -2257,7 +2245,7 @@
     </File>
     <File>
       <GroupNumber>12</GroupNumber>
-      <FileNumber>166</FileNumber>
+      <FileNumber>165</FileNumber>
       <FileType>8</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
@@ -2269,7 +2257,7 @@
     </File>
     <File>
       <GroupNumber>12</GroupNumber>
-      <FileNumber>167</FileNumber>
+      <FileNumber>166</FileNumber>
       <FileType>8</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
@@ -2281,13 +2269,25 @@
     </File>
     <File>
       <GroupNumber>12</GroupNumber>
-      <FileNumber>168</FileNumber>
+      <FileNumber>167</FileNumber>
       <FileType>8</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
       <PathWithFileName>..\Core\RTOSDevControlModule\DeviceControlModule\param\dev_control_param_binder.cpp</PathWithFileName>
       <FilenameWithoutPath>dev_control_param_binder.cpp</FilenameWithoutPath>
+      <RteFlg>0</RteFlg>
+      <bShared>0</bShared>
+    </File>
+    <File>
+      <GroupNumber>12</GroupNumber>
+      <FileNumber>168</FileNumber>
+      <FileType>8</FileType>
+      <tvExp>0</tvExp>
+      <tvExpOptDlg>0</tvExpOptDlg>
+      <bDave2>0</bDave2>
+      <PathWithFileName>..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_commands_axis.cpp</PathWithFileName>
+      <FilenameWithoutPath>dev_control_commands_axis.cpp</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
@@ -2314,7 +2314,7 @@
   </Group>
 
   <Group>
-    <GroupName>RTOSDevControlModule/MotionCardModule</GroupName>
+    <GroupName>RTOSDevControlModule/AxisCardModule</GroupName>
     <tvExp>1</tvExp>
     <tvExpOptDlg>0</tvExpOptDlg>
     <cbSel>0</cbSel>
@@ -2326,7 +2326,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\Core\RTOSDevControlModule\MotionCardModule\platform\stm32\rtosdev_stm32_platform.cpp</PathWithFileName>
+      <PathWithFileName>..\Core\RTOSDevControlModule\AxisCardModule\platform\stm32\rtosdev_stm32_platform.cpp</PathWithFileName>
       <FilenameWithoutPath>rtosdev_stm32_platform.cpp</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>

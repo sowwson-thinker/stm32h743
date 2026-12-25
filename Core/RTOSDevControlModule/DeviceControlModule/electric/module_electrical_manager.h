@@ -14,7 +14,7 @@
 //   * 持有"设备控制指令回调对象" DevControlCallbackHub（多设备可注册，见
 //     dev_control_callback.h）。
 //
-// 与 C# 的对应：MotionControlPluginMng（运控卡插件）+ ImeConfigDataManager
+// 与 C# 的对应：AxisControlPluginMng（运控卡插件）+ ImeConfigDataManager
 // （电气配置）在架构图上被收敛为这一个对象。
 // ============================================================================
 
@@ -33,7 +33,7 @@ namespace electric {
 
 /// 整套电气配置：若干运控卡 + 若干设备 + 若干视觉
 struct ModuleElectricalCfg {
-    std::vector<MotionCardCfg> cards;
+    std::vector<AxisCardCfg> cards;
     std::vector<DeviceCfg> devices;
     std::vector<VisionCfg> visions;
 };
@@ -41,11 +41,11 @@ struct ModuleElectricalCfg {
 class ModuleElectricalManager {
 public:
     ModuleElectricalManager()
-        : cardFactory_(std::make_unique<MotionCardDriverFactory>()),
+        : cardFactory_(std::make_unique<AxisCardDriverFactory>()),
           deviceFactory_(std::make_unique<DeviceDriverFactory>()),
           visionFactory_(std::make_unique<VisionDriverFactory>()) {}
 
-    ModuleElectricalManager(std::unique_ptr<MotionCardDriverFactory> cardFactory,
+    ModuleElectricalManager(std::unique_ptr<AxisCardDriverFactory> cardFactory,
                             std::unique_ptr<DeviceDriverFactory> deviceFactory,
                             std::unique_ptr<VisionDriverFactory> visionFactory)
         : cardFactory_(std::move(cardFactory)),
@@ -53,7 +53,7 @@ public:
           visionFactory_(std::move(visionFactory)) {}
 
     // ---- 接口注册表透传（换新卡型 / 新设备：先注册接口实现）----
-    void registerMotionInterface(const std::string& type, MotionInterfaceMaker maker) {
+    void registerAxisInterface(const std::string& type, AxisInterfaceMaker maker) {
         cardFactory_->registerInterface(type, std::move(maker));
     }
     void registerDeviceInterface(const std::string& type, DeviceInterfaceMaker maker) {
@@ -63,7 +63,7 @@ public:
         visionFactory_->registerInterface(type, std::move(maker));
     }
     // 板级平台兜底（注册表未命中时）
-    void setMotionFallback(MotionInterfaceMaker fn) { cardFactory_->setFallback(std::move(fn)); }
+    void setAxisFallback(AxisInterfaceMaker fn) { cardFactory_->setFallback(std::move(fn)); }
     void setDeviceFallback(DeviceInterfaceMaker fn) { deviceFactory_->setFallback(std::move(fn)); }
     void setVisionFallback(VisionInterfaceMaker fn) { visionFactory_->setFallback(std::move(fn)); }
 
@@ -89,7 +89,7 @@ public:
 
     // ---- 运行期增量装配：注册一个对象，并广播配置变更（线程安全）----
     // 注意：整包 build() 走 addXxxLocked，不广播；这里是装配期之外的增量入口。
-    bool addCard(const MotionCardCfg& cc, std::string& errMsg) {
+    bool addCard(const AxisCardCfg& cc, std::string& errMsg) {
         bool ok;
         {
             os::LockGuard lk(mutex_);
@@ -97,7 +97,7 @@ public:
         }
         if (ok) {
             callbacks_.raise(DevControlEventTopic::ConfigChanged,
-                             "{\"Kind\":\"MotionCard\",\"CardGuid\":\"" + cc.cardGuid + "\"}");
+                             "{\"Kind\":\"AxisCard\",\"CardGuid\":\"" + cc.cardGuid + "\"}");
         }
         return ok;
     }
@@ -127,7 +127,7 @@ public:
     }
 
     // ---- 运控卡 / 轴查询 ----
-    MotionCardDriver* tryGetCard(const std::string& cardGuid) const {
+    AxisCardDriver* tryGetCard(const std::string& cardGuid) const {
         os::LockGuard lk(mutex_);
         auto it = cardByGuid_.find(cardGuid);
         return it == cardByGuid_.end() ? nullptr : it->second.get();
@@ -137,9 +137,9 @@ public:
         return cards_.size();
     }
     /// 快照式取卡 GUID 列表（供执行器重建逻辑轴绑定表）
-    std::vector<MotionCardDriver*> snapshotCards() const {
+    std::vector<AxisCardDriver*> snapshotCards() const {
         os::LockGuard lk(mutex_);
-        std::vector<MotionCardDriver*> out;
+        std::vector<AxisCardDriver*> out;
         out.reserve(cards_.size());
         for (const auto& c : cards_) out.push_back(c.get());
         return out;
@@ -148,7 +148,7 @@ public:
     /// 在指定卡上按轴 GUID/别名解析物理轴号
     bool tryGetAxisIndex(const std::string& cardGuid,
                          const std::string& axisGuid, int& axisIndex) const {
-        MotionCardDriver* card = tryGetCard(cardGuid);
+        AxisCardDriver* card = tryGetCard(cardGuid);
         return card && card->resolveAxis(axisGuid, axisIndex);
     }
 
@@ -156,7 +156,7 @@ public:
     bool tryGetLogicalAxis(const std::string& axisGuid,
                            std::string& cardGuid, int& axisIndex) const {
         auto cards = snapshotCards();
-        for (MotionCardDriver* card : cards) {
+        for (AxisCardDriver* card : cards) {
             int idx = 0;
             if (card->resolveAxis(axisGuid, idx)) {
                 cardGuid = card->guid();
@@ -217,7 +217,7 @@ public:
     int setCallback(IDevControlCallback* cb) { return callbacks_.attach(cb); }
 
 private:
-    bool addCardLocked(const MotionCardCfg& cc, std::string& errMsg) {
+    bool addCardLocked(const AxisCardCfg& cc, std::string& errMsg) {
         auto drv = cardFactory_->create(cc);
         if (!drv) {
             errMsg = "运控卡初始化失败，运控卡类型ID：" + cc.cardType +
@@ -251,15 +251,15 @@ private:
         return true;
     }
 
-    std::unique_ptr<MotionCardDriverFactory> cardFactory_;
+    std::unique_ptr<AxisCardDriverFactory> cardFactory_;
     std::unique_ptr<DeviceDriverFactory> deviceFactory_;
     std::unique_ptr<VisionDriverFactory> visionFactory_;
 
-    std::vector<std::shared_ptr<MotionCardDriver>> cards_;
+    std::vector<std::shared_ptr<AxisCardDriver>> cards_;
     std::vector<std::shared_ptr<DeviceDriver>> devices_;
     std::vector<std::shared_ptr<VisionDriver>> visions_;
 
-    std::map<std::string, std::shared_ptr<MotionCardDriver>> cardByGuid_;
+    std::map<std::string, std::shared_ptr<AxisCardDriver>> cardByGuid_;
     std::map<std::string, std::shared_ptr<DeviceDriver>> deviceByGuid_;
     std::map<std::string, std::shared_ptr<VisionDriver>> visionByGuid_;
 

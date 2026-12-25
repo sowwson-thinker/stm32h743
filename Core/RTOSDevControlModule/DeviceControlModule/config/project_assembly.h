@@ -21,9 +21,9 @@
 #include "DeviceControlModule/app/dev_control_module_mng.h"
 #include "DeviceControlModule/config/project_parts.hpp"
 #include "DeviceControlModule/config/project_wiring.hpp"
-#include "MotionCardModule/bus/bus_factory.h"
-#include "MotionCardModule/cia402/cia402_motion_card.h"
-#include "MotionCardModule/interface/hardware_interface.h"
+#include "AxisCardModule/bus/bus_factory.h"
+#include "AxisCardModule/cia402/cia402_axis_card.h"
+#include "AxisCardModule/interface/hardware_interface.h"
 
 namespace RTOSDevControlModule {
 namespace project {
@@ -37,9 +37,9 @@ std::unique_ptr<hal::IBusTransport> makePlatformBusTransport(const CardWiring& w
 
 /// 按卡 GUID 查接线声明（未声明返回 nullptr）
 inline const CardWiring* findCardWiring(const std::string& guid) {
-    for (int i = 0; i < kMotionCardCount; ++i) {
-        if (kMotionCards[i].guid != nullptr && guid == kMotionCards[i].guid)
-            return &kMotionCards[i];
+    for (int i = 0; i < kAxisCardCount; ++i) {
+        if (kAxisCards[i].guid != nullptr && guid == kAxisCards[i].guid)
+            return &kAxisCards[i];
     }
     return nullptr;
 }
@@ -48,8 +48,8 @@ inline const CardWiring* findCardWiring(const std::string& guid) {
 /// 运行期增量装配时使用：未在接线表内逐台声明的卡，沿用同型号已声明的通信方式，
 /// 因此"卡走哪条总线"依旧只由项目配置决定，设备控制指令不携带总线维度。
 inline const CardWiring* findCardWiringByType(const std::string& type) {
-    for (int i = 0; i < kMotionCardCount; ++i) {
-        const CardWiring& w = kMotionCards[i];
+    for (int i = 0; i < kAxisCardCount; ++i) {
+        const CardWiring& w = kAxisCards[i];
         if (w.guid == nullptr || w.type == nullptr) continue;
         if (w.bus == BusKind::BoardDirect) continue;
         if (type == w.type) return &w;
@@ -61,10 +61,10 @@ inline const CardWiring* findCardWiringByType(const std::string& type) {
 inline electric::ModuleElectricalCfg buildWiringCfg() {
     electric::ModuleElectricalCfg ec;
 
-    for (int i = 0; i < kMotionCardCount; ++i) {
-        const CardWiring& w = kMotionCards[i];
+    for (int i = 0; i < kAxisCardCount; ++i) {
+        const CardWiring& w = kAxisCards[i];
         if (w.guid == nullptr) continue;
-        electric::MotionCardCfg card;
+        electric::AxisCardCfg card;
         card.cardGuid = w.guid;
         card.cardName = w.name;
         card.cardType = w.type;
@@ -107,7 +107,7 @@ inline electric::ModuleElectricalCfg buildWiringCfg() {
 inline void registerWiringInterfaces(app::DevControlModuleMng* module) {
     if (module == nullptr) return;
 
-    auto maker = [](const electric::MotionCardCfg& c) -> hal::IMotionCardInterface* {
+    auto maker = [](const electric::AxisCardCfg& c) -> hal::IAxisCardInterface* {
         // 先按 GUID 精确匹配接线声明；未逐台声明时（运行期增量装配路径），
         // 按型号沿用项目配置里声明过的通信方式——总线形态仍由项目配置决定。
         const CardWiring* w = findCardWiring(c.cardGuid);
@@ -116,15 +116,15 @@ inline void registerWiringInterfaces(app::DevControlModuleMng* module) {
         if (w->bus == BusKind::BoardDirect) return nullptr;  // 板级直连卡由平台注册
         std::unique_ptr<hal::IBusTransport> bus = makePlatformBusTransport(*w);
         if (bus == nullptr) return nullptr;
-        return new hal::Cia402MotionCard(c.cardGuid, int(c.axes.size()), std::move(bus),
+        return new hal::Cia402AxisCard(c.cardGuid, int(c.axes.size()), std::move(bus),
                                          w->pulsePerUnit);
     };
 
-    for (int i = 0; i < kMotionCardCount; ++i) {
-        const CardWiring& w = kMotionCards[i];
+    for (int i = 0; i < kAxisCardCount; ++i) {
+        const CardWiring& w = kAxisCards[i];
         if (w.guid == nullptr || w.type == nullptr) continue;
         if (w.bus == BusKind::BoardDirect) continue;
-        module->registerMotionInterface(w.type, maker);
+        module->registerAxisInterface(w.type, maker);
     }
 }
 

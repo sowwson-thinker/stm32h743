@@ -9,13 +9,13 @@
 //   * 由配方 / 离线编程 / 机械模组流程唤起；
 //   * 以"逻辑轴 GUID"寻址，经轴绑定表换算到物理轴；
 //   * 参数/响应使用强类型结构（CommandParam / Response）；
-//   * 最终统一落到卡驱动共同落点 MotionControlCategoryBaseCmdIds。
+//   * 最终统一落到卡驱动共同落点 AxisControlCategoryBaseCmdIds。
 // ============================================================================
 
 namespace RTOSDevControlModule {
 namespace core {
 
-// CategoryBasic：基础运控类别（对应 MotionControlCardCategoryContracts.CategoryBase）
+// CategoryBasic：基础运控类别（对应 AxisControlCardCategoryContracts.CategoryBase）
 struct DevControlCmdIDs {
     // ---- 单轴 ----
     static constexpr const char* SingleAxisGoHome        = "SingleAxisGoHome";
@@ -55,7 +55,7 @@ struct DevControlCmdIDs {
 
 // CategoryA：高级运控类别（连续插补 / 位置比较）
 struct DevControlCategoryACmdIDs {
-    static constexpr const char* ContinuousInterpolationMotion  = "ContinuousInterpolationMotion";
+    static constexpr const char* ContinuousInterpolationAxis  = "ContinuousInterpolationAxis";
     static constexpr const char* PositionComparison2D           = "PositionComparison2D";
     static constexpr const char* ManualPositionComparison       = "ManualPositionComparison";
     static constexpr const char* StopManualPositionComparison   = "StopManualPositionComparison";
@@ -66,7 +66,7 @@ struct DevControlCategoryACmdIDs {
 //   框架收到后经对应工厂增量注册驱动并刷新轴绑定表。前提是该型号的硬件
 //   接口实现已通过工厂"接口注册表"注册（板级启动或扩展模块注册一次）。
 struct SystemConfigCmdIDs {
-    static constexpr const char* RegisterMotionCard = "RegisterMotionCard";  // 增量注册运控卡
+    static constexpr const char* RegisterAxisCard = "RegisterAxisCard";  // 增量注册运控卡
     static constexpr const char* RegisterDevice     = "RegisterDevice";      // 增量注册设备
     static constexpr const char* RegisterVision     = "RegisterVision";      // 增量注册视觉
     static constexpr const char* QueryElectricalTopology = "QueryElectricalTopology";  // 查询当前电气拓扑

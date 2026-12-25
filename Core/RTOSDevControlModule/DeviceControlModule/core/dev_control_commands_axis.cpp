@@ -79,7 +79,7 @@ public:
         }
 
         double tAcc = accelTimeSeconds(p.commandParam.speed, p.commandParam.acceleration);
-        // 共同落点：MotionControlCategoryBaseCmdIds.AbsoluteMove
+        // 共同落点：AxisControlCategoryBaseCmdIds.AbsoluteMove
         int rc = t.iface->absoluteMove(t.axisIndex, p.commandParam.targetPosition, 0.0,
                                        p.commandParam.speed, tAcc, tAcc, tAcc, tAcc);
         resp->responseResult = rc;
@@ -187,7 +187,7 @@ public:
         // G5 停轴方式 -> 卡驱动停轴方式：
         //   0 ImmediateStop   -> hal::STOP_EMG（立即停）
         //   1 DecelerationStop-> hal::STOP_DECEL（减速停）
-        hal::StopType how = (p.commandParam.motionControlAxisStopType == 0)
+        hal::StopType how = (p.commandParam.axisControlAxisStopType == 0)
                                 ? hal::STOP_EMG : hal::STOP_DECEL;
         int rc = t.iface->stopAxis(t.axisIndex, how);
         resp->responseResult = rc;
@@ -308,15 +308,15 @@ DEFINE_INTERP_CMD(CmdThreeAxisCircular, ThreeAxisCircularInterpolation_Param,
 #undef DEFINE_INTERP_CMD
 
 // ---- CategoryA：连续插补运动 ----
-class CmdContinuousInterpolationMotion : public IDevControlCmd {
+class CmdContinuousInterpolationAxis : public IDevControlCmd {
 public:
     std::string cmdId() const override {
-        return DevControlCategoryACmdIDs::ContinuousInterpolationMotion;
+        return DevControlCategoryACmdIDs::ContinuousInterpolationAxis;
     }
-    const char* motionCategory() const override { return "A"; }
+    const char* axisCategory() const override { return "A"; }
     std::unique_ptr<DevControlCmdResponseBase> execute(
         DevControlContext&, const DevControlCmdParamBase&) override {
-        auto resp = std::make_unique<ContinuousInterpolationMotion_Response>();
+        auto resp = std::make_unique<ContinuousInterpolationAxis_Response>();
         // 需要 CategoryA 硬件插补缓存（GMC 等）。本板基础卡无轨迹缓存能力，
         // 明确返回不支持，避免上层误以为已连续加工。
         resp->setError("当前运控卡不支持连续插补(CategoryA)");
@@ -328,7 +328,7 @@ public:
 class CmdPositionComparison2D : public IDevControlCmd {
 public:
     std::string cmdId() const override { return DevControlCategoryACmdIDs::PositionComparison2D; }
-    const char* motionCategory() const override { return "A"; }
+    const char* axisCategory() const override { return "A"; }
     std::unique_ptr<DevControlCmdResponseBase> execute(
         DevControlContext&, const DevControlCmdParamBase&) override {
         auto resp = std::make_unique<PositionComparison2D_Response>();
@@ -343,7 +343,7 @@ public:
     std::string cmdId() const override {
         return DevControlCategoryACmdIDs::ManualPositionComparison;
     }
-    const char* motionCategory() const override { return "A"; }
+    const char* axisCategory() const override { return "A"; }
     std::unique_ptr<DevControlCmdResponseBase> execute(
         DevControlContext&, const DevControlCmdParamBase&) override {
         auto resp = std::make_unique<ManualPositionComparison_Response>();
@@ -357,7 +357,7 @@ public:
     std::string cmdId() const override {
         return DevControlCategoryACmdIDs::StopManualPositionComparison;
     }
-    const char* motionCategory() const override { return "A"; }
+    const char* axisCategory() const override { return "A"; }
     std::unique_ptr<DevControlCmdResponseBase> execute(
         DevControlContext&, const DevControlCmdParamBase&) override {
         auto resp = std::make_unique<StopPositionComparison_Response>();
@@ -375,7 +375,7 @@ void reg(DevControlCmdPluginManager& pm) {
 
 }  // namespace
 
-void registerMotionCommands(DevControlCmdPluginManager& pm) {
+void registerAxisCommands(DevControlCmdPluginManager& pm) {
     reg<CmdSingleAxisAbsoluteMove>(pm);
     reg<CmdSingleAxisRelativeMove>(pm);
     reg<CmdSingleAxisGoHome>(pm);
@@ -387,7 +387,7 @@ void registerMotionCommands(DevControlCmdPluginManager& pm) {
     reg<CmdThreeAxisLinear>(pm);
     reg<CmdThreeAxisCircular>(pm);
 
-    reg<CmdContinuousInterpolationMotion>(pm);
+    reg<CmdContinuousInterpolationAxis>(pm);
     reg<CmdPositionComparison2D>(pm);
     reg<CmdManualPositionComparison>(pm);
     reg<CmdStopManualPositionComparison>(pm);

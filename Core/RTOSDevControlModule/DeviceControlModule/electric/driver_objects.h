@@ -2,7 +2,7 @@
 
 // ============================================================================
 // 驱动对象层（对应架构图中间红色八边形）
-//   MotionCardDriver —— 运控卡驱动对象：封装一张运控卡及其轴
+//   AxisCardDriver —— 运控卡驱动对象：封装一张运控卡及其轴
 //   DeviceDriver     —— 设备驱动对象：封装一台 IO/过程量设备
 //   VisionDriver     —— 视觉分析对象：封装一台视觉设备
 //
@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-#include "MotionCardModule/interface/hardware_interface.h"
+#include "AxisCardModule/interface/hardware_interface.h"
 
 namespace RTOSDevControlModule {
 namespace electric {
@@ -28,15 +28,15 @@ struct AxisInfo {
 };
 
 /// 运控卡驱动对象
-class MotionCardDriver {
+class AxisCardDriver {
 public:
-    MotionCardDriver(std::string cardGuid, std::string cardName,
-                     hal::IMotionCardInterface* iface)
+    AxisCardDriver(std::string cardGuid, std::string cardName,
+                     hal::IAxisCardInterface* iface)
         : cardGuid_(std::move(cardGuid)), cardName_(std::move(cardName)), iface_(iface) {}
 
     const std::string& guid() const { return cardGuid_; }
     const std::string& name() const { return cardName_; }
-    hal::IMotionCardInterface* iface() const { return iface_; }
+    hal::IAxisCardInterface* iface() const { return iface_; }
 
     // 轴表（由电气配置初始化）
     void addAxis(const AxisInfo& info) { axes_.push_back(info); }
@@ -55,7 +55,7 @@ public:
 private:
     std::string cardGuid_;
     std::string cardName_;
-    hal::IMotionCardInterface* iface_;
+    hal::IAxisCardInterface* iface_;
     std::vector<AxisInfo> axes_;
 };
 

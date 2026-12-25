@@ -2,7 +2,7 @@
 
 // ============================================================================
 // 工厂层（对应架构图蓝色六边形）
-//   MotionCardDriverFactory —— 运控卡驱动工厂对象
+//   AxisCardDriverFactory —— 运控卡驱动工厂对象
 //   DeviceDriverFactory     —— 设备驱动工厂对象
 //   VisionDriverFactory     —— 视觉分析工厂对象
 //
@@ -25,18 +25,18 @@
 #include <string>
 #include <vector>
 
-#include "MotionCardModule/interface/hardware_interface.h"
+#include "AxisCardModule/interface/hardware_interface.h"
 
 namespace RTOSDevControlModule {
 namespace electric {
 
-class MotionCardDriver;
+class AxisCardDriver;
 class DeviceDriver;
 class VisionDriver;
 struct AxisInfo;
 
 // ---- 电气配置项（对应 ImeConfigDataManager 里的卡片/设备/轴/IO 配置）----
-struct MotionCardCfg {
+struct AxisCardCfg {
     std::string cardGuid;
     std::string cardName;
     std::string cardType;          // 硬件类型，工厂据此选接口实现
@@ -61,42 +61,42 @@ struct VisionCfg {
 };
 
 // 接口提供函数：拿到完整配置（含 GUID / 轴表），创建具体硬件接口实现。
-using MotionInterfaceMaker =
-    std::function<hal::IMotionCardInterface*(const MotionCardCfg&)>;
+using AxisInterfaceMaker =
+    std::function<hal::IAxisCardInterface*(const AxisCardCfg&)>;
 using DeviceInterfaceMaker =
     std::function<hal::IDeviceInterface*(const DeviceCfg&)>;
 using VisionInterfaceMaker =
     std::function<hal::IVisionInterface*(const VisionCfg&)>;
 
 // 平台兜底：注册表未命中时向板级硬件平台要接口实现。
-using MotionInterfaceSupplier = MotionInterfaceMaker;
+using AxisInterfaceSupplier = AxisInterfaceMaker;
 using DeviceInterfaceSupplier = DeviceInterfaceMaker;
 using VisionInterfaceSupplier = VisionInterfaceMaker;
 
 /// 运控卡驱动工厂对象
-class MotionCardDriverFactory {
+class AxisCardDriverFactory {
 public:
-    MotionCardDriverFactory() = default;
-    explicit MotionCardDriverFactory(MotionInterfaceSupplier fallback)
+    AxisCardDriverFactory() = default;
+    explicit AxisCardDriverFactory(AxisInterfaceSupplier fallback)
         : fallback_(std::move(fallback)) {}
 
     /// 注册一种运控卡型号的接口实现（任意模块/设备均可调用，运行期可扩展）。
-    void registerInterface(const std::string& cardType, MotionInterfaceMaker maker) {
+    void registerInterface(const std::string& cardType, AxisInterfaceMaker maker) {
         makers_[cardType] = std::move(maker);
     }
     bool isInterfaceRegistered(const std::string& cardType) const {
         return makers_.find(cardType) != makers_.end();
     }
-    void setFallback(MotionInterfaceSupplier fallback) { fallback_ = std::move(fallback); }
+    void setFallback(AxisInterfaceSupplier fallback) { fallback_ = std::move(fallback); }
 
     /// 创建一张卡驱动；注册表与兜底都取不到接口时返回 nullptr（初始化失败分支）。
-    std::shared_ptr<MotionCardDriver> create(const MotionCardCfg& cfg);
+    std::shared_ptr<AxisCardDriver> create(const AxisCardCfg& cfg);
 
 private:
-    hal::IMotionCardInterface* resolveInterface(const MotionCardCfg& cfg);
-    std::map<std::string, MotionInterfaceMaker> makers_;
-    MotionInterfaceSupplier fallback_;
-    std::vector<std::unique_ptr<hal::IMotionCardInterface>> owned_;
+    hal::IAxisCardInterface* resolveInterface(const AxisCardCfg& cfg);
+    std::map<std::string, AxisInterfaceMaker> makers_;
+    AxisInterfaceSupplier fallback_;
+    std::vector<std::unique_ptr<hal::IAxisCardInterface>> owned_;
 };
 
 /// 设备驱动工厂对象

@@ -14,18 +14,18 @@
 
 #include "DeviceControlModule/app/dev_control_module_mng.h"
 #include "DeviceControlModule/config/project_assembly.h"
-#include "MotionCardModule/interface/hardware_platform.h"
-#include "MotionCardModule/platform/sim/bus_hardware.h"
-#include "MotionCardModule/platform/sim/virtual_hardware.h"
+#include "AxisCardModule/interface/hardware_platform.h"
+#include "AxisCardModule/platform/sim/bus_hardware.h"
+#include "AxisCardModule/platform/sim/virtual_hardware.h"
 
 namespace RTOSDevControlModule {
 namespace host {
 
 inline std::shared_ptr<hal::HardwarePlatform> makeVirtualHardwarePlatform() {
     auto p = std::make_shared<hal::HardwarePlatform>();
-    p->registerMotionType("STEP_PULSE",
-        [](const std::string&, const std::string& guid) -> hal::IMotionCardInterface* {
-            return new VirtualMotionCard(guid, 2);
+    p->registerAxisType("STEP_PULSE",
+        [](const std::string&, const std::string& guid) -> hal::IAxisCardInterface* {
+            return new VirtualAxisCard(guid, 2);
         });
     p->registerDeviceType("GKG_IO",
         [](const std::string&, const std::string&) -> hal::IDeviceInterface* {

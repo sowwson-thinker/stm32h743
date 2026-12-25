@@ -10,17 +10,17 @@ endif()
 
 # ============================================================================
 # 分模块构建：代码按模块分目录，构建脚本按模块分库，Keil 工程按模块分 Group，
-# 三处一一对应（DeviceControlModule / NetworkModule / MotionCardModule / CommonModule）。
+# 三处一一对应（DeviceControlModule / NetworkModule / AxisCardModule / CommonModule）。
 #
 # 真机（Keil / STM32H743）编同一份源码，另加两条 port 源文件：
 #   NetworkModule/transport/lwip/rtosdev_lwip_bridge.cpp     （LwIP raw TCP 传输）
-#   MotionCardModule/platform/stm32/rtosdev_stm32_platform.cpp（板级硬件落点）
+#   AxisCardModule/platform/stm32/rtosdev_stm32_platform.cpp（板级硬件落点）
 # 这里只编主机（POSIX）侧，用于 PC 端全链路验证。
 # ============================================================================
 
 # ---- 项目配置：硬件形态与通信方式在装配期装载/裁剪（见 DeviceControlModule/config）----
 # 关掉某条通信方式，它的实现类连同传输层代码都不会被编进产物；
-# 打开运行期硬件配置指令，RegisterMotionCard 等增量装配指令才会被注册。
+# 打开运行期硬件配置指令，RegisterAxisCard 等增量装配指令才会被注册。
 option(RTOSDEV_BUS_ETHERCAT    "启用 EtherCAT 通信方式" ON)
 option(RTOSDEV_BUS_PARALLEL    "启用并行总线(FMC)通信方式" OFF)
 option(RTOSDEV_RUNTIME_HW_CONFIG "允许运行期下发硬件配置指令" OFF)
@@ -51,15 +51,15 @@ rtosdev_module_warnings(rtosdev_common)
 # ---------------------------------------------------------------- 模块 2：运控卡底层硬件
 # 硬件接口抽象、板级类型注册表、总线传输（EtherCAT / 并行总线）、CiA402 卡实现。
 # 本模块全部为接口/模板头，逻辑随使用方实例化；总线差异只压在本模块内部。
-add_library(rtosdev_motioncard INTERFACE)
-target_include_directories(rtosdev_motioncard INTERFACE ${RTOSDEV_ROOT})
+add_library(rtosdev_axiscard INTERFACE)
+target_include_directories(rtosdev_axiscard INTERFACE ${RTOSDEV_ROOT})
 
 # ---------------------------------------------------------------- 模块 3：TCP 通信与拆包
 # 分帧/拆包 FrameCodec、协议外壳 CommProtocol、通讯对象 CommObject、主机 TCP 传输。
 add_library(rtosdev_network STATIC
     NetworkModule/transport/posix/posix_tcp_server.cpp)
 target_include_directories(rtosdev_network PUBLIC ${RTOSDEV_ROOT})
-target_link_libraries(rtosdev_network PUBLIC rtosdev_common rtosdev_motioncard)
+target_link_libraries(rtosdev_network PUBLIC rtosdev_common rtosdev_axiscard)
 rtosdev_module_warnings(rtosdev_network)
 
 # ---------------------------------------------------------------- 模块 4：设备控制模块
@@ -69,13 +69,13 @@ add_library(rtosdev_devcontrol STATIC
     DeviceControlModule/factory/driver_factories.cpp
     DeviceControlModule/param/dev_control_param_binder.cpp
     DeviceControlModule/core/dev_control_cmd_executor.cpp
-    DeviceControlModule/core/dev_control_commands_motion.cpp
+    DeviceControlModule/core/dev_control_commands_axis.cpp
     DeviceControlModule/core/dev_control_commands_io.cpp
     DeviceControlModule/core/dev_control_commands_vision.cpp
     DeviceControlModule/core/dev_control_commands_rfid.cpp
     DeviceControlModule/core/dev_control_commands_system.cpp)
 target_include_directories(rtosdev_devcontrol PUBLIC ${RTOSDEV_ROOT})
-target_link_libraries(rtosdev_devcontrol PUBLIC rtosdev_common rtosdev_motioncard rtosdev_network)
+target_link_libraries(rtosdev_devcontrol PUBLIC rtosdev_common rtosdev_axiscard rtosdev_network)
 target_compile_definitions(rtosdev_devcontrol PUBLIC
     PROJECT_PART_ENABLE_BUS_ETHERCAT=$<BOOL:${RTOSDEV_BUS_ETHERCAT}>
     PROJECT_PART_ENABLE_BUS_PARALLEL=$<BOOL:${RTOSDEV_BUS_PARALLEL}>
@@ -85,7 +85,7 @@ rtosdev_module_warnings(rtosdev_devcontrol)
 # 顶层聚合目标：链接全部模块（示例 / 测试 / 应用直接用这一个）。
 add_library(rtosdev_all INTERFACE)
 target_link_libraries(rtosdev_all INTERFACE
-    rtosdev_devcontrol rtosdev_network rtosdev_motioncard rtosdev_common)
+    rtosdev_devcontrol rtosdev_network rtosdev_axiscard rtosdev_common)
 
 find_package(Threads REQUIRED)
 

@@ -12,14 +12,14 @@
 #include <thread>
 #include <vector>
 
-#include "MotionCardModule/interface/hardware_interface.h"
+#include "AxisCardModule/interface/hardware_interface.h"
 
 namespace RTOSDevControlModule {
 namespace host {
 
-class VirtualMotionCard : public hal::IMotionCardInterface {
+class VirtualAxisCard : public hal::IAxisCardInterface {
 public:
-    VirtualMotionCard(std::string guid, int axes)
+    VirtualAxisCard(std::string guid, int axes)
         : guid_(std::move(guid)), n_(axes) {
         pos_.assign(axes, 0.0);
         target_.assign(axes, 0.0);

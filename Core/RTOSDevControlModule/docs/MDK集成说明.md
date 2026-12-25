@@ -20,9 +20,9 @@
 | 模块电气管理对象（配置中心：整包 build + 增量注册） | `RTOSDevControlModule::electric::ModuleElectricalManager` | `DeviceControlModule/electric/module_electrical_manager.h` |
 | 轴锁管理 | `RTOSDevControlModule::electric::AxisLockManager` | `DeviceControlModule/electric/axis_lock_manager.h` |
 | 设备控制指令回调对象（多设备可注册、按主题分发） | `RTOSDevControlModule::electric::DevControlCallbackHub` + `IDevControlCallback` | `DeviceControlModule/electric/dev_control_callback.h` |
-| 运控卡/设备/视觉三个驱动工厂对象（内建接口注册表） | `RTOSDevControlModule::electric::MotionCardDriverFactory` / `DeviceDriverFactory` / `VisionDriverFactory` | `DeviceControlModule/factory/driver_factories.h` |
-| 板级接口类型注册表（平台兜底） | `RTOSDevControlModule::hal::HardwarePlatform` | `MotionCardModule/interface/hardware_platform.h` |
-| 运控卡/设备/视觉硬件接口 | `RTOSDevControlModule::hal::IMotionCardInterface` / `IDeviceInterface` / `IVisionInterface` | `MotionCardModule/interface/hardware_interface.h` |
+| 运控卡/设备/视觉三个驱动工厂对象（内建接口注册表） | `RTOSDevControlModule::electric::AxisCardDriverFactory` / `DeviceDriverFactory` / `VisionDriverFactory` | `DeviceControlModule/factory/driver_factories.h` |
+| 板级接口类型注册表（平台兜底） | `RTOSDevControlModule::hal::HardwarePlatform` | `AxisCardModule/interface/hardware_platform.h` |
+| 运控卡/设备/视觉硬件接口 | `RTOSDevControlModule::hal::IAxisCardInterface` / `IDeviceInterface` / `IVisionInterface` | `AxisCardModule/interface/hardware_interface.h` |
 | 设备控制模块装配入口 | `RTOSDevControlModule::app::DevControlModuleMng` | `DeviceControlModule/app/dev_control_module_mng.h` |
 | JSON | `RTOSDevControlModule::gf::mini_json` | `CommonModule/json/mini_json.h` |
 
@@ -38,7 +38,7 @@ RTOSDevControlModule/DeviceControlModule          ← 设备控制模块（G5 �
     DeviceControlModule/factory/driver_factories.cpp
     DeviceControlModule/param/dev_control_param_binder.cpp
     DeviceControlModule/core/dev_control_cmd_executor.cpp
-    DeviceControlModule/core/dev_control_commands_motion.cpp
+    DeviceControlModule/core/dev_control_commands_axis.cpp
     DeviceControlModule/core/dev_control_commands_io.cpp
     DeviceControlModule/core/dev_control_commands_vision.cpp
     DeviceControlModule/core/dev_control_commands_rfid.cpp
@@ -47,15 +47,15 @@ RTOSDevControlModule/DeviceControlModule          ← 设备控制模块（G5 �
 RTOSDevControlModule/NetworkModule                ← TCP 通信与拆包模块（分帧 / 协议 / 通讯对象 / LwIP 传输）
     NetworkModule/transport/lwip/rtosdev_lwip_bridge.cpp
 
-RTOSDevControlModule/MotionCardModule             ← 运控卡底层硬件模块（接口 / 总线传输 / CiA402 / 板级落点）
-    MotionCardModule/platform/stm32/rtosdev_stm32_platform.cpp
+RTOSDevControlModule/AxisCardModule             ← 运控卡底层硬件模块（接口 / 总线传输 / CiA402 / 板级落点）
+    AxisCardModule/platform/stm32/rtosdev_stm32_platform.cpp
 
 RTOSDevControlModule/CommonModule                 ← 公共支撑（自带 JSON、参数表、OS 时间抽象）
     CommonModule/json/mini_json.cpp
     CommonModule/param/param_list.cpp
 ```
 
-> `NetworkModule/frame`、`protocol`、`object` 与 `MotionCardModule/interface`、`bus`、`cia402`、
+> `NetworkModule/frame`、`protocol`、`object` 与 `AxisCardModule/interface`、`bus`、`cia402`、
 > `platform/sim` 以及 `DeviceControlModule/{app,config}` 全部是头文件（接口/模板/配置表），
 > **不必加进 Group**，只配 include 路径即可。
 > POSIX 仿真文件（`NetworkModule/transport/posix/*`、`examples/*`、`test/*`）**不要**加进 Keil。
@@ -128,11 +128,11 @@ PROJECT_PART_ENABLE_RUNTIME_HW_CONFIG=0    // 是否允许运行期下发硬件�
 
 | 框架接口 | 真机落点 | 现有 C 驱动符号 |
 | --- | --- | --- |
-| `IMotionCardInterface` | 脉冲型步进单轴 | `motor_init/motor_enable/motor_dir/motor_set_pulse_freq/motor_stop` |
+| `IAxisCardInterface` | 脉冲型步进单轴 | `motor_init/motor_enable/motor_dir/motor_set_pulse_freq/motor_stop` |
 | `IDeviceInterface` | LED 数字输出 / KEY 数字输入 / 压力模拟量 | `APP_IO_Init/ReadDigitalInputs/WriteDigitalOutputs`、`g_pressure.i32Pressure_mN` |
 | `IVisionInterface` | 本板无相机 | 返回未就绪占位 |
 
-> 绝对/相对定位当前按「频率 + 方向」脉冲输出并以（距离/频率）软估算到位；接入 EtherCAT CiA402 后只需在 `Stm32MotionCard` 内替换为 PDO 写对象字典，**上层业务指令与命令 ID 不变**。
+> 绝对/相对定位当前按「频率 + 方向」脉冲输出并以（距离/频率）软估算到位；接入 EtherCAT CiA402 后只需在 `Stm32AxisCard` 内替换为 PDO 写对象字典，**上层业务指令与命令 ID 不变**。
 
 ---
 
@@ -215,7 +215,7 @@ IO 输出 / 输入读取：
 硬件形态与通信方式由**项目配置在装配期**决定（见 `DeviceControlModule/config/`），设备控制指令只是到达统一接口：
 
 - `QueryElectricalTopology`：返回当前 `CardCount/DeviceCount/VisionCount`，任何形态都注册。
-- `RegisterMotionCard` / `RegisterDevice` / `RegisterVision`：运行期增量装配通道，**默认不注册**；仅当项目配置显式打开 `PROJECT_PART_ENABLE_RUNTIME_HW_CONFIG`（构建参数 `-DRTOSDEV_RUNTIME_HW_CONFIG=ON`）时才注册。
+- `RegisterAxisCard` / `RegisterDevice` / `RegisterVision`：运行期增量装配通道，**默认不注册**；仅当项目配置显式打开 `PROJECT_PART_ENABLE_RUNTIME_HW_CONFIG`（构建参数 `-DRTOSDEV_RUNTIME_HW_CONFIG=ON`）时才注册。
 - 这 3 条只带 `CardGuid/CardName/CardType` + 每轴 `AxisGuid{i}/AxisAlias{i}/AxisIndex{i}`（设备、视觉同构），**不含任何总线维度**；卡走哪条通信方式由项目接线表在装配期选定。
 
 注册成功后自动重建逻辑轴绑定表，新轴立即可被 G5 业务指令寻址；同时经回调对象广播 `ConfigChanged` 事件。
@@ -228,7 +228,7 @@ IO 输出 / 输入读取：
 
 框架把"用什么芯片"和"命令怎么执行"彻底解耦，分三层注册点：
 
-1. **三个驱动工厂对象内建接口注册表**：`MotionCardDriverFactory` / `DeviceDriverFactory` / `VisionDriverFactory` 各有 `registerInterface(type, maker)`。换新运控卡或新增一种设备，只需实现对应 `IMotionCardInterface` / `IDeviceInterface` / `IVisionInterface` 并注册一次，命令层与工厂代码不变。C++ 侧也可直接调模块入口 `module->registerMotionInterface(...)`。
+1. **三个驱动工厂对象内建接口注册表**：`AxisCardDriverFactory` / `DeviceDriverFactory` / `VisionDriverFactory` 各有 `registerInterface(type, maker)`。换新运控卡或新增一种设备，只需实现对应 `IAxisCardInterface` / `IDeviceInterface` / `IVisionInterface` 并注册一次，命令层与工厂代码不变。C++ 侧也可直接调模块入口 `module->registerAxisInterface(...)`。
 2. **装配即注册**：接口实现就绪后，把这张卡写进项目接线表（`DeviceControlModule/config/project_wiring.hpp`）并在装配期由 `registerWiringInterfaces()` 登记，电气管理器经工厂创建驱动并接入查询入口，无需运行期下发配置。需要运行期增量装配时，再显式打开 `PROJECT_PART_ENABLE_RUNTIME_HW_CONFIG`。
 3. **设备控制指令回调对象可被任意设备扩展**：`DevControlCallbackHub` 是一个具体的类，任何设备实现 `IDevControlCallback::onEvent(topic, payloadJson)` 后 `module->attachCallback(cb[, topicFilter])` 即可接入；可注册多个设备（一次事件广播给全部订阅者），可用主题过滤只接收自己关心的事件，新增一类设备就等于扩展了一个新的事件出口，框架不需改动。
 

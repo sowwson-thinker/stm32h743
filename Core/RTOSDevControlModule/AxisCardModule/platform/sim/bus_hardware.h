@@ -15,8 +15,8 @@
 #include <memory>
 
 #include "DeviceControlModule/config/project_wiring.hpp"
-#include "MotionCardModule/bus/bus_factory.h"
-#include "MotionCardModule/cia402/cia402_pdo_model.h"
+#include "AxisCardModule/bus/bus_factory.h"
+#include "AxisCardModule/cia402/cia402_pdo_model.h"
 
 namespace RTOSDevControlModule {
 namespace project {

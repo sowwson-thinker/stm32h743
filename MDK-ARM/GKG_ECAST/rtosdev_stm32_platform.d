@@ -1,5 +1,5 @@
 gkg_ecast/rtosdev_stm32_platform.o: \
-  ..\Core\RTOSDevControlModule\MotionCardModule\platform\stm32\rtosdev_stm32_platform.cpp \
+  ..\Core\RTOSDevControlModule\AxisCardModule\platform\stm32\rtosdev_stm32_platform.cpp \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cstring \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__config \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\string.h \
@@ -79,21 +79,21 @@ gkg_ecast/rtosdev_stm32_platform.o: \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\module_electrical_manager.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\dev_control_callback.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\driver_objects.h \
-  ..\Core\RTOSDevControlModule\MotionCardModule\interface\hardware_interface.h \
+  ..\Core\RTOSDevControlModule\AxisCardModule\interface\hardware_interface.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\factory\driver_factories.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\param\dev_control_param_binder.h \
-  ..\Core\RTOSDevControlModule\MotionCardModule\interface\hardware_platform.h \
+  ..\Core\RTOSDevControlModule\AxisCardModule\interface\hardware_platform.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\config\project_assembly.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\config\project_parts.hpp \
   ..\Core\RTOSDevControlModule\DeviceControlModule\config\project_wiring.hpp \
-  ..\Core\RTOSDevControlModule\MotionCardModule\bus\bus_factory.h \
-  ..\Core\RTOSDevControlModule\MotionCardModule\bus\bus_transport.h \
-  ..\Core\RTOSDevControlModule\MotionCardModule\cia402\cia402_motion_card.h \
+  ..\Core\RTOSDevControlModule\AxisCardModule\bus\bus_factory.h \
+  ..\Core\RTOSDevControlModule\AxisCardModule\bus\bus_transport.h \
+  ..\Core\RTOSDevControlModule\AxisCardModule\cia402\cia402_axis_card.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cmath \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\math.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\math.h \
   ..\Core\RTOSDevControlModule\CommonModule\os\os_time.h \
-  ..\Core\RTOSDevControlModule\MotionCardModule\cia402\cia402_pdo_model.h \
+  ..\Core\RTOSDevControlModule\AxisCardModule\cia402\cia402_pdo_model.h \
   ..\Core\App\motor_h743.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h \
   ..\Core\Inc\stm32h7xx_hal_conf.h \

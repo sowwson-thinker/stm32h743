@@ -32,10 +32,10 @@
 #include "DeviceControlModule/param/dev_control_param_binder.h"
 #include "DeviceControlModule/electric/dev_control_callback.h"
 #include "CommonModule/json/mini_json.h"
-#include "MotionCardModule/interface/hardware_interface.h"
-#include "MotionCardModule/interface/hardware_platform.h"
+#include "AxisCardModule/interface/hardware_interface.h"
+#include "AxisCardModule/interface/hardware_platform.h"
 #include "CommonModule/os/os_time.h"
-#include "MotionCardModule/platform/sim/host_platform_build.h"
+#include "AxisCardModule/platform/sim/host_platform_build.h"
 
 using namespace RTOSDevControlModule;
 
@@ -189,7 +189,7 @@ int main() {
     cfg.moduleName = "DevControlModule";
 
     electric::ModuleElectricalCfg ec;
-    electric::MotionCardCfg card;
+    electric::AxisCardCfg card;
     card.cardGuid = "CARD-G5-0001";
     card.cardName = "虚拟脉冲步进轴卡";
     card.cardType = "STEP_PULSE";

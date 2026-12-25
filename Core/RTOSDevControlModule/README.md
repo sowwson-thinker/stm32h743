@@ -29,7 +29,7 @@ RTOSDevControlModule/              ← 工程根 / 框架源码根（所有代�
     scheduler/    命令通道 CommandChannel（执行分级 + 阻塞式取件）
     transport/posix/  主机 TCP 服务
     transport/lwip/   真机 LwIP raw/callback 传输（纯 C 接口）
-  MotionCardModule/                ← ③ 运控卡底层硬件模块
+  AxisCardModule/                ← ③ 运控卡底层硬件模块
     interface/    硬件接口抽象 + 板级类型注册表
     bus/          总线传输（EtherCAT / 并行总线）与装配期总线端口
     cia402/       CiA402 运控卡实现 + 对象字典软件模型
@@ -61,14 +61,14 @@ cmake -S . -B build -DRTOSDEV_BUS_PARALLEL=ON -DRTOSDEV_RUNTIME_HW_CONFIG=ON
 
 编译开启 `-Wall -Wextra -Werror`，要求**零警告**；`ctest` 4/4 通过。
 四个模块库 + 一个聚合目标：
-`rtosdev_common` / `rtosdev_motioncard` / `rtosdev_network` / `rtosdev_devcontrol` → `rtosdev_all`。
+`rtosdev_common` / `rtosdev_axiscard` / `rtosdev_network` / `rtosdev_devcontrol` → `rtosdev_all`。
 
 ## 3. 真机移植（STM32H743）与 Keil 分模块
 
 见 `docs/MDK集成说明.md`。要点：
 
 - 真机编同一份源码，另加两条 port 源文件：`NetworkModule/transport/lwip/rtosdev_lwip_bridge.cpp`、
-  `MotionCardModule/platform/stm32/rtosdev_stm32_platform.cpp`。
+  `AxisCardModule/platform/stm32/rtosdev_stm32_platform.cpp`。
 - Keil 按模块分 4 个 Group（与上面目录一一对应）；`mdk_integration/MDK-ARM/RTOSDevControlModule.uvprojx`
   已按此分组生成好，include 路径、目标宏、项目配置开关都已配进去。
 - 必须取消 Use MicroLIB（MicroLib 不含 C++ 标准库）。
@@ -122,7 +122,7 @@ cmake -S . -B build -DRTOSDEV_BUS_PARALLEL=ON -DRTOSDEV_RUNTIME_HW_CONFIG=ON
 | `DeviceControlModule/config/project_parts.hpp` | 唯一开关源：`PROJECT_PART_ENABLE_BUS_ETHERCAT` / `PROJECT_PART_ENABLE_BUS_PARALLEL` / `PROJECT_PART_ENABLE_RUNTIME_HW_CONFIG` → 派生 `project::EnableXxx` 常量，`static_assert` 拦住非法组合 |
 | `DeviceControlModule/config/project_wiring.hpp` | 项目接线表（主机 / 真机两套形态）：每张卡的 `guid / name / type / bus / 节点号 / 窗口 / 脉冲当量` 与轴清单；条目按开关条件编译 |
 | `DeviceControlModule/config/project_assembly.h` | 装配期：`buildWiringCfg()` 翻成整包电气配置，`registerWiringInterfaces()` 登记卡型号接口实现 |
-| `MotionCardModule/bus/bus_factory.h` + `bus_transport.h` | 平台侧总线端口：按接线声明造传输对象，传输实现整块按开关条件编译 |
+| `AxisCardModule/bus/bus_factory.h` + `bus_transport.h` | 平台侧总线端口：按接线声明造传输对象，传输实现整块按开关条件编译 |
 
 - **默认形态**：装配出 2 张卡（板级脉冲卡 + EtherCAT 卡）、1 设备、1 视觉；指令插件 30 条。
 - **打开并行总线**：装配出 3 张卡；**打开运行期配置指令**：多注册 3 条 `Register*` 指令（插件 33 条）。

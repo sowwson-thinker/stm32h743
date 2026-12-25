@@ -32,7 +32,7 @@ void DevControlCmdExecutor::rebuildAxisBindings() {
 }
 
 void DevControlCmdExecutor::registerBuiltinCommands() {
-    registerMotionCommands(plugins_);
+    registerAxisCommands(plugins_);
     registerIoCommands(plugins_);
     registerVisionCommands(plugins_);
     registerRfidCommands(plugins_);

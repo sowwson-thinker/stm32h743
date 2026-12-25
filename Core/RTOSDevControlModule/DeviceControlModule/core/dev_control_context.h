@@ -2,7 +2,7 @@
 
 // ============================================================================
 // 设备控制业务指令执行上下文 —— 对应 G5 BasicRobot 给每条命令注入的两类依赖：
-//   IMotionControl                                  -> 运控卡驱动（共同落点）
+//   IAxisControl                                  -> 运控卡驱动（共同落点）
 //   Dictionary<Guid,int> logicAxisesPhysicalAxisBindInfo -> 逻辑轴 -> 物理轴绑定
 //   Dictionary<Guid,IStateReadWrite> stateIOInstances     -> 平台 IO 点位实例
 //
@@ -17,7 +17,7 @@
 
 #include "DeviceControlModule/electric/axis_lock_manager.h"
 #include "DeviceControlModule/electric/module_electrical_manager.h"
-#include "MotionCardModule/interface/hardware_interface.h"
+#include "AxisCardModule/interface/hardware_interface.h"
 
 namespace RTOSDevControlModule {
 namespace core {
@@ -32,8 +32,8 @@ struct LogicalAxisBinding {
 
 /// 解析后的轴目标
 struct AxisTarget {
-    electric::MotionCardDriver* card = nullptr;
-    hal::IMotionCardInterface* iface = nullptr;
+    electric::AxisCardDriver* card = nullptr;
+    hal::IAxisCardInterface* iface = nullptr;
     std::string cardGuid;
     int axisIndex = 0;
 };
@@ -70,7 +70,7 @@ public:
     void reloadAxisBindings() {
         axisBindings_.clear();
         if (!electrical_) return;
-        for (electric::MotionCardDriver* card : electrical_->snapshotCards()) {
+        for (electric::AxisCardDriver* card : electrical_->snapshotCards()) {
             for (const auto& ax : card->axes()) {
                 LogicalAxisBinding b;
                 b.axisGuid = ax.axisGuid;
@@ -117,7 +117,7 @@ public:
     void notifyElectricalChanged() { if (onChanged_) onChanged_(); }
 
     /// 取第一张运控卡（多轴插补 / CategoryA 命令默认作用于主卡）
-    electric::MotionCardDriver* primaryCard() const {
+    electric::AxisCardDriver* primaryCard() const {
         if (!electrical_) return nullptr;
         auto cards = electrical_->snapshotCards();
         return cards.empty() ? nullptr : cards.front();
@@ -141,7 +141,7 @@ public:
 
 private:
     bool fillByCard(const std::string& cardGuid, int axisIndex, AxisTarget& out) const {
-        electric::MotionCardDriver* card = electrical_->tryGetCard(cardGuid);
+        electric::AxisCardDriver* card = electrical_->tryGetCard(cardGuid);
         if (!card) return false;
         out.card = card;
         out.iface = card->iface();

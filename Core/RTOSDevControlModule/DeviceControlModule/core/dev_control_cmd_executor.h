@@ -5,7 +5,7 @@
 //   DevControlCmdExecutor
 //
 // 职责（与 G5 BasicRobot 对齐）：
-//   * 持有运控卡驱动（IMotionControl 共同落点）、逻辑轴->物理轴绑定表、IO 实例；
+//   * 持有运控卡驱动（IAxisControl 共同落点）、逻辑轴->物理轴绑定表、IO 实例；
 //   * 持有参数绑定器 DevControlParamBinder（对应 C# 反射反序列化那一步），
 //     负责把通讯边界收到的报文参数转成强类型 *_Param；
 //   * 内置指令插件管理对象，显式注册 CategoryBasic + CategoryA 业务指令；
@@ -82,7 +82,7 @@ private:
 };
 
 // ---- 各命令分组的显式注册（避免静态自注册）----
-void registerMotionCommands(DevControlCmdPluginManager& pm);   // 单轴 + 多轴 + CategoryA
+void registerAxisCommands(DevControlCmdPluginManager& pm);   // 单轴 + 多轴 + CategoryA
 void registerIoCommands(DevControlCmdPluginManager& pm);       // SetIOOutput/GetIOInput/WaitIOInput
 void registerVisionCommands(DevControlCmdPluginManager& pm);   // 视觉 10 条
 void registerRfidCommands(DevControlCmdPluginManager& pm);     // RFID 3 条

@@ -204,7 +204,7 @@ class WriteRFID_Response : public DevControlCmdResponseBase {};
 // CategoryA 响应
 // ---------------------------------------------------------------------------
 
-class ContinuousInterpolationMotion_Response : public DevControlCmdResponseBase {};
+class ContinuousInterpolationAxis_Response : public DevControlCmdResponseBase {};
 class PositionComparison2D_Response : public DevControlCmdResponseBase {};
 class ManualPositionComparison_Response : public DevControlCmdResponseBase {};
 class StopPositionComparison_Response : public DevControlCmdResponseBase {};
@@ -213,7 +213,7 @@ class StopPositionComparison_Response : public DevControlCmdResponseBase {};
 // 系统配置响应
 // ---------------------------------------------------------------------------
 
-class RegisterMotionCard_Response : public DevControlCmdResponseBase {};
+class RegisterAxisCard_Response : public DevControlCmdResponseBase {};
 class RegisterDevice_Response : public DevControlCmdResponseBase {};
 class RegisterVision_Response : public DevControlCmdResponseBase {};
 

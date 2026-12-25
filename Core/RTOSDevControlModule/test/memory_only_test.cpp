@@ -18,11 +18,11 @@
 #include "CommonModule/json/mini_json.h"
 #include "DeviceControlModule/electric/dev_control_callback.h"
 #include "DeviceControlModule/param/dev_control_cmd_param.h"
-#include "MotionCardModule/cia402/cia402_motion_card.h"
+#include "AxisCardModule/cia402/cia402_axis_card.h"
 #include "DeviceControlModule/core/dev_control_cmd_ids.h"
 #include "DeviceControlModule/config/project_parts.hpp"
-#include "MotionCardModule/platform/sim/host_platform_build.h"
-#include "MotionCardModule/platform/sim/virtual_hardware.h"
+#include "AxisCardModule/platform/sim/host_platform_build.h"
+#include "AxisCardModule/platform/sim/virtual_hardware.h"
 
 using namespace RTOSDevControlModule;
 
@@ -328,7 +328,7 @@ int main() {
     // 22) 总线卡实例就是 CiA402 实现，通信方式由装配期按项目配置选定
     if (busCardGuid != nullptr) {
         auto* drv = module->electrical()->tryGetCard(busCardGuid);
-        auto* card = dynamic_cast<hal::Cia402MotionCard*>(drv == nullptr ? nullptr : drv->iface());
+        auto* card = dynamic_cast<hal::Cia402AxisCard*>(drv == nullptr ? nullptr : drv->iface());
         CHECK(card != nullptr && std::string(card->transportName()) == busName,
               "接线表中的卡走项目配置选定的通信方式（非指令下发）");
     }
@@ -344,13 +344,13 @@ int main() {
 
     // 24) 运行期硬件配置指令的注册与否，完全由项目配置开关决定
 #if PROJECT_PART_ENABLE_RUNTIME_HW_CONFIG
-    CHECK(module->executor()->plugins().contains(core::SystemConfigCmdIDs::RegisterMotionCard),
+    CHECK(module->executor()->plugins().contains(core::SystemConfigCmdIDs::RegisterAxisCard),
           "项目配置已打开运行期硬件配置指令");
 #else
     {
-        auto r = run("RegisterMotionCard",
+        auto r = run("RegisterAxisCard",
                      "{\"CardGuid\":\"CARD-X-0001\",\"CardName\":\"x\","
-                     "\"CardType\":\"CIA402_MOTION_CARD\","
+                     "\"CardType\":\"CIA402_AXIS_CARD\","
                      "\"AxisCount\":1,\"AxisGuid0\":\"AXIS-X-0\",\"AxisIndex0\":0}");
         CHECK(fieldText(r.js, "Result") != "0" &&
               fieldText(r.js, "errorMsg").find("未注册") != std::string::npos,
@@ -379,11 +379,11 @@ int main() {
 
     // 26) 注册一种新型号接口实现 + 经电气管理器增量装配（不依赖运行期指令）
     {
-        module->registerMotionInterface("STEP_PULSE_ALT",
-            [](const electric::MotionCardCfg& c) -> hal::IMotionCardInterface* {
-                return new host::VirtualMotionCard(c.cardGuid, 1);
+        module->registerAxisInterface("STEP_PULSE_ALT",
+            [](const electric::AxisCardCfg& c) -> hal::IAxisCardInterface* {
+                return new host::VirtualAxisCard(c.cardGuid, 1);
             });
-        electric::MotionCardCfg card;
+        electric::AxisCardCfg card;
         card.cardGuid = "CARD-NEW-0002";
         card.cardName = "扩展卡";
         card.cardType = "STEP_PULSE_ALT";
@@ -444,9 +444,9 @@ int main() {
 #if PROJECT_PART_ENABLE_RUNTIME_HW_CONFIG
     // 32) 打开运行期配置指令时：增量装配的卡沿用项目配置里该型号的通信方式
     {
-        auto r = run("RegisterMotionCard",
+        auto r = run("RegisterAxisCard",
                      "{\"CardGuid\":\"CARD-RT-0007\",\"CardName\":\"运行期增量卡\","
-                     "\"CardType\":\"CIA402_MOTION_CARD\","
+                     "\"CardType\":\"CIA402_AXIS_CARD\","
                      "\"AxisCount\":1,\"AxisGuid0\":\"AXIS-RT-0\",\"AxisIndex0\":0}");
         CHECK(r.success && fieldText(r.js, "Result") == "0", "运行期增量装配运控卡成功");
         module->executor()->context().reloadAxisBindings();
