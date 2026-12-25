@@ -34,6 +34,7 @@
 #include "pcf8574.h"
 #include "bsp_delay.h"
 #include "lwip/netif.h"
+#include "lwip.h"                 /* MX_LWIP_Init prototype (CubeMX generated) */
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -140,7 +141,7 @@ SCB->CACR |= 1 << 2;/* 强制D-Cache透写,如不开启透写,实际使用中可
   printf("board IP = %s\r\n", ip4addr_ntoa(netif_ip4_addr(netif_default)));
 
   printf("\r\n===== ECAST boot OK =====\r\n");
-  printf("SYSCLK = %lu Hz, build: %s %s\r\n", HAL_RCC_GetSysClockFreq(), __DATE__, __TIME__);
+  printf("SYSCLK = %u Hz, build: %s %s\r\n", (unsigned)HAL_RCC_GetSysClockFreq(), __DATE__, __TIME__);
   /* USER CODE END 2 */
 
   /* Init scheduler */

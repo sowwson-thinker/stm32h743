@@ -280,7 +280,7 @@ void Pressure_Init(void)
 
         printf("[P4a] cache maint...\r\n");
     SCB_CleanInvalidateDCache_by_Addr((uint32_t *)s_adcBuf, 32U);
-    printf("[P4b] buf=0x%08lX dma_hdl=%p\r\n",
+    printf("[P4b] buf=0x%08X dma_hdl=%p\r\n",
            (uint32_t)s_adcBuf, (void *)hadc3.DMA_Handle);
     st = HAL_ADC_Start_DMA(&hadc3, (uint32_t *)s_adcBuf, ADC_DMA_LEN);
     printf("[P4c] dma st=%d\r\n", (int)st);

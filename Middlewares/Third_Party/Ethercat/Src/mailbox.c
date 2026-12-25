@@ -267,7 +267,6 @@ void MBX_Init(void)
     u8MailboxSendReqStored    = 0;
     u8MbxWriteCounter = 0;
     u8MbxReadCounter    = 0;
-    printf("MBX_Init,overflow=%d,send=%d,receive=%d\r\n", (int)MAX_MBX_QUEUE_SIZE, (int)u16SendMbxSize, (int)u16ReceiveMbxSize);
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////

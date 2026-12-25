@@ -16,6 +16,7 @@
 ------    Includes
 ------
 -----------------------------------------------------------------------------------------*/
+#include <stdio.h>            /* printf (debug output) */
 #include "ecat_def.h"
 
 #include "applInterface.h"

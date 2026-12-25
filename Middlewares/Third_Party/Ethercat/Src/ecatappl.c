@@ -511,7 +511,6 @@ UINT16 MainInit(void)
 
     /*indicate that the slave stack initialization finished*/
     bInitFinished = TRUE;
-    printf("MainInit,");
 
 /*Application Init need to be called from the application layer*/
      return Error;

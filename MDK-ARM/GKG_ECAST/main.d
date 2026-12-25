@@ -79,4 +79,20 @@ gkg_ecast/main.o: ..\Core\Src\main.c ..\Core\Inc\main.h \
   ..\Middlewares\Third_Party\LwIP\src\include\lwip\memp.h \
   ..\Middlewares\Third_Party\LwIP\src\include\lwip\priv\memp_std.h \
   ..\Middlewares\Third_Party\LwIP\src\include\lwip\priv\memp_priv.h \
-  ..\Middlewares\Third_Party\LwIP\src\include\lwip\priv\mem_priv.h
+  ..\Middlewares\Third_Party\LwIP\src\include\lwip\priv\mem_priv.h \
+  ..\LWIP\App\lwip.h \
+  ..\Middlewares\Third_Party\LwIP\src\include\netif\etharp.h \
+  ..\Middlewares\Third_Party\LwIP\src\include\lwip\etharp.h \
+  ..\Middlewares\Third_Party\LwIP\src\include\lwip\ip4.h \
+  ..\Middlewares\Third_Party\LwIP\src\include\lwip\prot\ip4.h \
+  ..\Middlewares\Third_Party\LwIP\src\include\lwip\prot\ethernet.h \
+  ..\Middlewares\Third_Party\LwIP\src\include\lwip\prot\ieee.h \
+  ..\Middlewares\Third_Party\LwIP\src\include\lwip\prot\etharp.h \
+  ..\Middlewares\Third_Party\LwIP\src\include\netif\ethernet.h \
+  ..\Middlewares\Third_Party\LwIP\src\include\lwip\dhcp.h \
+  ..\Middlewares\Third_Party\LwIP\src\include\lwip\timeouts.h \
+  ..\Middlewares\Third_Party\LwIP\src\include\lwip\sys.h \
+  ..\Middlewares\Third_Party\LwIP\system\arch\sys_arch.h \
+  ..\LWIP\Target\ethernetif.h \
+  ..\Middlewares\Third_Party\FreeRTOS\Source\CMSIS_RTOS_V2\cmsis_os.h \
+  ..\Middlewares\Third_Party\LwIP\src\include\lwip\tcpip.h

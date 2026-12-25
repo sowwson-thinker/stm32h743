@@ -1413,7 +1413,6 @@ void AL_ControlInd(UINT8 alControl, UINT16 alStatusCode)
             could be adapted (changed by PDO-Assign and/or PDO-Mapping)
             if result is unequal 0, the slave will stay in PREOP and set
             the ErrorInd Bit (bit 4) of the AL-Status */
-        printf("AL_ControlInd,PREOP_2_SAFEOP:PDO Mapping is generated\n");
         result = APPL_GenerateMapping(&nPdInputSize,&nPdOutputSize);
 
         if (result != 0)
@@ -1490,7 +1489,6 @@ void AL_ControlInd(UINT8 alControl, UINT16 alStatusCode)
 
         case PREOP_2_SAFEOP:
             /* start the input handler (function is defined above) */
-            printf("AL_ControlInd,PREOP_2_SAFEOP:StartInputHandler is called\n");
             result = StartInputHandler();
             if ( result == 0 )
             {

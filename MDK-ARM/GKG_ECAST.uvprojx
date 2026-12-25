@@ -2191,11 +2191,6 @@
               <FilePath>..\Core\App\app_task_pressure.c</FilePath>
             </File>
             <File>
-              <FileName>app_task_tcp.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Core\App\app_task_tcp.c</FilePath>
-            </File>
-            <File>
               <FileName>ecat_hw_h743.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Core\App\ecat_hw_h743.c</FilePath>
@@ -2214,6 +2209,11 @@
               <FileName>tcp_server.cpp</FileName>
               <FileType>8</FileType>
               <FilePath>..\Core\App\tcp_server.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>app_task_tcp_devctrl.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Core\RTOSDevControlModule\mdk_integration\app_task_tcp_devctrl.c</FilePath>
             </File>
           </Files>
         </Group>

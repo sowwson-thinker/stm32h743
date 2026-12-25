@@ -9,6 +9,7 @@
 #include "ecatappl.h"      /* MainLoop, bRunApplication */
 #include "el9800hw.h"      /* HW_Init */
 #include "GKG.h"    /* CiA402_Init, APPL_GenerateMapping */
+#include "applInterface.h"   /* MainInit / MainLoop prototypes (SSC applInterface.h) */
 
 /* ===== AL 状态监控：只在变化时打印一次，不刷屏 ===== */
 static UINT16 s_lastAlStatus = 0xFFFF;

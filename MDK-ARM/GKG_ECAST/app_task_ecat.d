@@ -65,4 +65,10 @@ gkg_ecast/app_task_ecat.o: ..\Core\App\app_task_ecat.c \
   ..\Middlewares\Third_Party\Ethercat\Inc\el9800hw.h \
   ..\Middlewares\Third_Party\Ethercat\Inc\GKG.h \
   ..\Middlewares\Third_Party\Ethercat\Inc\ecatappl.h \
-  ..\Middlewares\Third_Party\Ethercat\Inc\GKGObjects.h
+  ..\Middlewares\Third_Party\Ethercat\Inc\GKGObjects.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\applInterface.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecatslv.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\objdef.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\sdoserv.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\ecatcoe.h \
+  ..\Middlewares\Third_Party\Ethercat\Inc\mailbox.h
