@@ -337,9 +337,9 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls>-fno-exceptions -fno-rtti -fno-threadsafe-statics -fno-use-cxa-atexit</MiscControls>
-              <Define>USE_PWR_LDO_SUPPLY,USE_HAL_DRIVER,STM32H743xx,STM32_THREAD_SAFE_STRATEGY=4</Define>
+              <Define>USE_PWR_LDO_SUPPLY,USE_HAL_DRIVER,STM32H743xx,STM32_THREAD_SAFE_STRATEGY=4,RTOSDEV_TARGET_FREERTOS,RTOSDEV_TARGET_STM32,PROJECT_PART_ENABLE_BUS_ETHERCAT=1,PROJECT_PART_ENABLE_BUS_PARALLEL=0,PROJECT_PART_ENABLE_RUNTIME_HW_CONFIG=0</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../Drivers/CMSIS/Include;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/RTOS2/Include;../Core/Ethercat/Inc;../Core/Ethercat/port;../Core/App;../LWIP/App;../LWIP/Target;../Middlewares/Third_Party/LwIP/src/include;../Middlewares/Third_Party/LwIP/system;../Middlewares/Third_Party/LwIP/src/include/netif/ppp;../Middlewares/Third_Party/LwIP/src/include/lwip;../Middlewares/Third_Party/LwIP/src/include/lwip/apps;../Middlewares/Third_Party/LwIP/src/include/lwip/priv;../Middlewares/Third_Party/LwIP/src/include/lwip/prot;../Middlewares/Third_Party/LwIP/src/include/netif;../Middlewares/Third_Party/LwIP/src/include/compat/posix;../Middlewares/Third_Party/LwIP/src/include/compat/posix/arpa;../Middlewares/Third_Party/LwIP/src/include/compat/posix/net;../Middlewares/Third_Party/LwIP/src/include/compat/posix/sys;../Middlewares/Third_Party/LwIP/src/include/compat/stdc;../Middlewares/Third_Party/LwIP/system/arch;../Drivers/BSP/Components/IIC;../Drivers/BSP/Components/PCF8574;../Drivers/BSP/Components/utils;../Middlewares/Third_Party/Ethercat/Inc;../Middlewares/Third_Party/Ethercat/Port;../Middlewares/Third_Party/Ethercat/Src</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../Drivers/CMSIS/Include;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/RTOS2/Include;../Core/Ethercat/Inc;../Core/Ethercat/port;../Core/App;../LWIP/App;../LWIP/Target;../Middlewares/Third_Party/LwIP/src/include;../Middlewares/Third_Party/LwIP/system;../Middlewares/Third_Party/LwIP/src/include/netif/ppp;../Middlewares/Third_Party/LwIP/src/include/lwip;../Middlewares/Third_Party/LwIP/src/include/lwip/apps;../Middlewares/Third_Party/LwIP/src/include/lwip/priv;../Middlewares/Third_Party/LwIP/src/include/lwip/prot;../Middlewares/Third_Party/LwIP/src/include/netif;../Middlewares/Third_Party/LwIP/src/include/compat/posix;../Middlewares/Third_Party/LwIP/src/include/compat/posix/arpa;../Middlewares/Third_Party/LwIP/src/include/compat/posix/net;../Middlewares/Third_Party/LwIP/src/include/compat/posix/sys;../Middlewares/Third_Party/LwIP/src/include/compat/stdc;../Middlewares/Third_Party/LwIP/system/arch;../Drivers/BSP/Components/IIC;../Drivers/BSP/Components/PCF8574;../Drivers/BSP/Components/utils;../Middlewares/Third_Party/Ethercat/Inc;../Middlewares/Third_Party/Ethercat/Port;../Middlewares/Third_Party/Ethercat/Src;../Core/RTOSDevControlModule</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -7335,6 +7335,86 @@
               <FileName>sdoserv.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Middlewares\Third_Party\Ethercat\Src\sdoserv.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>RTOSDevControlModule/DeviceControlModule</GroupName>
+          <Files>
+            <File>
+              <FileName>axis_lock_manager.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Core\RTOSDevControlModule\DeviceControlModule\electric\axis_lock_manager.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>driver_factories.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Core\RTOSDevControlModule\DeviceControlModule\factory\driver_factories.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>dev_control_cmd_executor.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_cmd_executor.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>dev_control_commands_io.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_commands_io.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>dev_control_commands_motion.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_commands_motion.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>dev_control_commands_rfid.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_commands_rfid.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>dev_control_commands_system.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_commands_system.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>dev_control_commands_vision.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_commands_vision.cpp</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>RTOSDevControlModule/NetworkModule</GroupName>
+          <Files>
+            <File>
+              <FileName>rtosdev_lwip_bridge.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Core\RTOSDevControlModule\NetworkModule\transport\lwip\rtosdev_lwip_bridge.cpp</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>RTOSDevControlModule/MotionCardModule</GroupName>
+          <Files>
+            <File>
+              <FileName>rtosdev_stm32_platform.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Core\RTOSDevControlModule\MotionCardModule\platform\stm32\rtosdev_stm32_platform.cpp</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>RTOSDevControlModule/CommonModule</GroupName>
+          <Files>
+            <File>
+              <FileName>mini_json.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Core\RTOSDevControlModule\CommonModule\json\mini_json.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>param_list.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Core\RTOSDevControlModule\CommonModule\param\param_list.cpp</FilePath>
             </File>
           </Files>
         </Group>
