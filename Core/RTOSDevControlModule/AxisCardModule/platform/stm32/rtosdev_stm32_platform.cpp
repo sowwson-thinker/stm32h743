@@ -1,6 +1,6 @@
 // ============================================================================
 // STM32H743 真机硬件接口实现 + 平台装配
-//   MotionCard 实现：落到 motor_h743（脉冲型步进，单轴）
+//   AxisCard 实现：落到 motor_h743（脉冲型步进，单轴）
 //   Device 实现：    落到 app_io（1 路数字输出 LED / 1 路数字输入 KEY）
 //                    与 adc_pressure（压力模拟量输入 g_pressure）
 //   Vision 实现：    本板无相机，返回未就绪（接口占位，对齐架构图）
@@ -17,10 +17,10 @@
 #include "DeviceControlModule/config/project_assembly.h"
 #include "DeviceControlModule/electric/module_electrical_manager.h"
 #include "DeviceControlModule/factory/driver_factories.h"
-#include "MotionCardModule/bus/bus_factory.h"
-#include "MotionCardModule/cia402/cia402_pdo_model.h"
-#include "MotionCardModule/interface/hardware_interface.h"
-#include "MotionCardModule/interface/hardware_platform.h"
+#include "AxisCardModule/bus/bus_factory.h"
+#include "AxisCardModule/cia402/cia402_pdo_model.h"
+#include "AxisCardModule/interface/hardware_interface.h"
+#include "AxisCardModule/interface/hardware_platform.h"
 
 extern "C" {
 #include "motor_h743.h"
@@ -43,9 +43,9 @@ using namespace RTOSDevControlModule;
 // ---------------------------------------------------------------------------
 // 运控卡接口实现：单板单轴脉冲步进
 // ---------------------------------------------------------------------------
-class Stm32MotionCard : public hal::IMotionCardInterface {
+class Stm32AxisCard : public hal::IAxisCardInterface {
 public:
-    explicit Stm32MotionCard(std::string guid) : guid_(std::move(guid)) {
+    explicit Stm32AxisCard(std::string guid) : guid_(std::move(guid)) {
         motor_init();
         curPos_ = 0.0;
         enabled_ = false;
@@ -201,7 +201,7 @@ private:
 };
 
 // 真机直接返回（osDelay 由 CMSIS-RTOS2 提供，包含 main.h 链路已具备）
-void Stm32MotionCard::osDelayMs(uint32_t ms) {
+void Stm32AxisCard::osDelayMs(uint32_t ms) {
     // HAL_Delay 由 stm32h7xx_hal.h（经文件顶部 motor_h743.h 链路）声明；
     // 不在函数体内再写 extern 声明，否则 armclang 会报
     // "-Wundefined-internal: has internal linkage but is not defined"。
@@ -288,9 +288,9 @@ std::unique_ptr<app::DevControlModuleMng> g_module;
 app::DevControlModuleMng* buildModule() {
     auto platform = std::make_shared<hal::HardwarePlatform>();
 
-    platform->registerMotionType("STEP_PULSE",
-        [](const std::string&, const std::string&) -> hal::IMotionCardInterface* {
-            return new Stm32MotionCard(GKG_CARD_GUID);
+    platform->registerAxisType("STEP_PULSE",
+        [](const std::string&, const std::string&) -> hal::IAxisCardInterface* {
+            return new Stm32AxisCard(GKG_CARD_GUID);
         });
     platform->registerDeviceType("GKG_IO",
         [](const std::string&, const std::string&) -> hal::IDeviceInterface* {

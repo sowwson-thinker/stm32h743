@@ -12,33 +12,33 @@
 #include <memory>
 #include <string>
 
-#include "MotionCardModule/interface/hardware_interface.h"
+#include "AxisCardModule/interface/hardware_interface.h"
 
 namespace RTOSDevControlModule {
 namespace hal {
 
 class HardwarePlatform {
 public:
-    using MotionMaker = std::function<IMotionCardInterface*(const std::string& cardType,
+    using AxisMaker = std::function<IAxisCardInterface*(const std::string& cardType,
                                                             const std::string& cardGuid)>;
     using DeviceMaker = std::function<IDeviceInterface*(const std::string& deviceType,
                                                         const std::string& deviceGuid)>;
     using VisionMaker = std::function<IVisionInterface*(const std::string& visionType,
                                                         const std::string& visionGuid)>;
 
-    void registerMotionType(const std::string& type, MotionMaker fn) { motionMakers_[type] = std::move(fn); }
+    void registerAxisType(const std::string& type, AxisMaker fn) { AxisMakers_[type] = std::move(fn); }
     void registerDeviceType(const std::string& type, DeviceMaker fn) { deviceMakers_[type] = std::move(fn); }
     void registerVisionType(const std::string& type, VisionMaker fn) { visionMakers_[type] = std::move(fn); }
 
-    bool hasMotionType(const std::string& type) const { return motionMakers_.count(type) != 0; }
+    bool hasAxisType(const std::string& type) const { return AxisMakers_.count(type) != 0; }
     bool hasDeviceType(const std::string& type) const { return deviceMakers_.count(type) != 0; }
     bool hasVisionType(const std::string& type) const { return visionMakers_.count(type) != 0; }
 
-    std::unique_ptr<IMotionCardInterface> spawnMotion(const std::string& type,
+    std::unique_ptr<IAxisCardInterface> spawnAxis(const std::string& type,
                                                       const std::string& guid) {
-        auto it = motionMakers_.find(type);
-        if (it == motionMakers_.end()) return nullptr;
-        return std::unique_ptr<IMotionCardInterface>(it->second(type, guid));
+        auto it = AxisMakers_.find(type);
+        if (it == AxisMakers_.end()) return nullptr;
+        return std::unique_ptr<IAxisCardInterface>(it->second(type, guid));
     }
     std::unique_ptr<IDeviceInterface> spawnDevice(const std::string& type,
                                                   const std::string& guid) {
@@ -54,7 +54,7 @@ public:
     }
 
 private:
-    std::map<std::string, MotionMaker> motionMakers_;
+    std::map<std::string, AxisMaker> AxisMakers_;
     std::map<std::string, DeviceMaker> deviceMakers_;
     std::map<std::string, VisionMaker> visionMakers_;
 };
