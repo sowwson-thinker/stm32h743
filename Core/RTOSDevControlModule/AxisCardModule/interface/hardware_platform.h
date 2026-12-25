@@ -19,12 +19,12 @@ namespace hal {
 
 class HardwarePlatform {
 public:
-    using AxisMaker = std::function<IAxisCardInterface*(const std::string& cardType,
-                                                            const std::string& cardGuid)>;
-    using DeviceMaker = std::function<IDeviceInterface*(const std::string& deviceType,
-                                                        const std::string& deviceGuid)>;
-    using VisionMaker = std::function<IVisionInterface*(const std::string& visionType,
-                                                        const std::string& visionGuid)>;
+    using AxisMaker = std::function<IAxisControl*(const std::string& cardType,
+                                                  const std::string& cardGuid)>;
+    using DeviceMaker = std::function<IAnalogStateIOBase*(const std::string& deviceType,
+                                                          const std::string& deviceGuid)>;
+    using VisionMaker = std::function<IVisionDriver*(const std::string& visionType,
+                                                     const std::string& visionGuid)>;
 
     void registerAxisType(const std::string& type, AxisMaker fn) { axisMakers_[type] = std::move(fn); }
     void registerDeviceType(const std::string& type, DeviceMaker fn) { deviceMakers_[type] = std::move(fn); }
@@ -34,23 +34,23 @@ public:
     bool hasDeviceType(const std::string& type) const { return deviceMakers_.count(type) != 0; }
     bool hasVisionType(const std::string& type) const { return visionMakers_.count(type) != 0; }
 
-    std::unique_ptr<IAxisCardInterface> spawnAxis(const std::string& type,
-                                                      const std::string& guid) {
+    std::unique_ptr<IAxisControl> spawnAxis(const std::string& type,
+                                            const std::string& guid) {
         auto it = axisMakers_.find(type);
         if (it == axisMakers_.end()) return nullptr;
-        return std::unique_ptr<IAxisCardInterface>(it->second(type, guid));
+        return std::unique_ptr<IAxisControl>(it->second(type, guid));
     }
-    std::unique_ptr<IDeviceInterface> spawnDevice(const std::string& type,
-                                                  const std::string& guid) {
+    std::unique_ptr<IAnalogStateIOBase> spawnDevice(const std::string& type,
+                                                    const std::string& guid) {
         auto it = deviceMakers_.find(type);
         if (it == deviceMakers_.end()) return nullptr;
-        return std::unique_ptr<IDeviceInterface>(it->second(type, guid));
+        return std::unique_ptr<IAnalogStateIOBase>(it->second(type, guid));
     }
-    std::unique_ptr<IVisionInterface> spawnVision(const std::string& type,
-                                                  const std::string& guid) {
+    std::unique_ptr<IVisionDriver> spawnVision(const std::string& type,
+                                               const std::string& guid) {
         auto it = visionMakers_.find(type);
         if (it == visionMakers_.end()) return nullptr;
-        return std::unique_ptr<IVisionInterface>(it->second(type, guid));
+        return std::unique_ptr<IVisionDriver>(it->second(type, guid));
     }
 
 private:

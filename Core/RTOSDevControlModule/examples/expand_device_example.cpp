@@ -4,7 +4,7 @@
 // 对应需求："我现在有了一个新设备，通过设备控制指令扩展，代码如何扩展？"
 //
 // 新设备"气缸模组"作为例子，扩展分两步：
-//   (1) 设备接入：写一个 hal::IDeviceInterface 实现（新设备的"设备接口"），
+//   (1) 设备接入：写一个 hal::IAnalogStateIOBase 实现（新设备的"设备接口"），
 //       向模块注册一次该型号的接口实现；随后下发系统配置指令 RegisterDevice，
 //       模块电气管理对象便按配置创建这台设备 —— 设备接入，不改命令层。
 //   (2) 指令扩展：若该设备还需要自己的专用业务指令（如"气缸伸出并等到位"），
@@ -50,11 +50,11 @@ void expect(bool cond, const char* msg) {
 }
 
 // ---------------------------------------------------------------------------
-// 第 1 步（设备接入）：新设备的"设备接口"实现 —— hal::IDeviceInterface
+// 第 1 步（设备接入）：新设备的"设备接口"实现 —— hal::IAnalogStateIOBase
 //   气缸模组对外暴露 4 个点位：两个电磁阀输出 + 两个到位传感器输入。
 //   真机上这里换成写 EtherCAT PDO / 板载 IO，上层命令层完全不用改。
 // ---------------------------------------------------------------------------
-class CylinderDevice : public hal::IDeviceInterface {
+class CylinderDevice : public hal::IAnalogStateIOBase {
 public:
     explicit CylinderDevice(std::string guid) : guid_(std::move(guid)) {
         channels_ = {
@@ -65,23 +65,49 @@ public:
         };
     }
 
+    // IGenericDevicePlugin
+    std::string name() const override { return "CYLINDER"; }
     std::string deviceGuid() const override { return guid_; }
-    std::vector<hal::IoChannelInfo> ioChannels() const override { return channels_; }
+    int init(const std::string&) override { return 0; }
 
-    int readDigital(int channel, bool isInput, bool& value) override {
-        if (!isInput) return -31;
-        if (channel == 0) { value = extSensor_; return 0; }  // 伸出到位传感器
-        if (channel == 1) { value = retSensor_; return 0; }  // 缩回到位传感器
+    // 点位表（对应 StateChannelInfos / AnalogChannelInfos）
+    std::vector<hal::IoChannelInfo> stateChannelInfos() const override {
+        std::vector<hal::IoChannelInfo> v;
+        for (const auto& c : channels_) {
+            if (!c.isAnalog) v.push_back(c);
+        }
+        return v;
+    }
+    std::vector<hal::IoChannelInfo> analogChannelInfos() const override { return {}; }
+    int getStateChannelInfo(const std::string& guid, hal::IoChannelInfo& out) const override {
+        for (const auto& c : channels_) {
+            if (!c.isAnalog && c.guid == guid) { out = c; return 0; }
+        }
         return -31;
     }
-    int writeDigital(int channel, bool on) override {
-        if (channel == 0) { if (on) { extSensor_ = true;  retSensor_ = false; } return 0; }
-        if (channel == 1) { if (on) { retSensor_ = true;  extSensor_ = false; } return 0; }
-        return -31;
+    int getAnalogChannelInfo(const std::string&, hal::IoChannelInfo&) const override {
+        return -32;
     }
-    int readAnalog(int, bool, double&) override { return -32; }
-    int writeAnalog(int, double) override { return -32; }
-    int setChannelEnabled(int, bool, bool) override { return 0; }
+
+    // 数字量读写：按点位 GUID 寻址，对应 ReadState / WriteState
+    int readState(const std::string& guid, bool& value) override {
+        hal::IoChannelInfo c;
+        if (getStateChannelInfo(guid, c) != 0) return -31;
+        if (!c.isInput) return -31;  // 本例输出点不提供回读
+        value = (c.channel == 0) ? extSensor_ : retSensor_;
+        return 0;
+    }
+    int writeState(const std::string& guid, bool on) override {
+        hal::IoChannelInfo c;
+        if (getStateChannelInfo(guid, c) != 0) return -31;
+        if (c.isInput) return -31;
+        if (c.channel == 0 && on) { extSensor_ = true;  retSensor_ = false; }
+        if (c.channel == 1 && on) { retSensor_ = true;  extSensor_ = false; }
+        return 0;
+    }
+    // 模拟量读写：本例无模拟通道
+    int readAnlog(const std::string&, double&) override { return -32; }
+    int writeAnlog(const std::string&, double) override { return -32; }
 
 private:
     std::string guid_;
@@ -145,13 +171,13 @@ public:
         }
 
         // 共同落点：设备接口（写电磁阀）
-        if (dev->iface()->writeDigital(coil.channel, true) != 0) {
+        if (dev->iface()->writeState(coil.guid, true) != 0) {
             resp->setError("电磁阀输出失败: " + coilGuid); return resp;
         }
         // 等待到位（真机 osDelay 让出 CPU，主机 sleep）
         bool at = false;
         for (int waited = 0;;) {
-            if (dev->iface()->readDigital(sensor.channel, true, at) == 0 && at) break;
+            if (dev->iface()->readState(sensor.guid, at) == 0 && at) break;
             if (waited >= p.timeoutMs) { resp->setError("等待到位超时: " + sensorGuid); return resp; }
             os::sleepMs(5);
             waited += 5;
@@ -202,7 +228,7 @@ int main() {
 
     // ---- 2) 新设备型号的接口实现只注册一次（工厂"接口注册表"）----
     module->registerDeviceInterface("CYLINDER",
-        [](const electric::DeviceCfg& c) -> hal::IDeviceInterface* {
+        [](const electric::DeviceCfg& c) -> hal::IAnalogStateIOBase* {
             return new CylinderDevice(c.deviceGuid);
         });
     std::string err;

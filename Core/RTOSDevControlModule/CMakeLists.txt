@@ -112,3 +112,12 @@ add_executable(command_scheduling_test test/command_scheduling_test.cpp)
 target_link_libraries(command_scheduling_test PRIVATE rtosdev_all Threads::Threads)
 rtosdev_module_warnings(command_scheduling_test)
 add_test(NAME command_scheduling COMMAND command_scheduling_test)
+
+# 分帧器边界与健壮性测试：伪长度前缀 / 截断帧 / 错位重同步 / 粘包半包
+add_executable(frame_boundary_test test/frame_boundary_test.cpp)
+target_link_libraries(frame_boundary_test PRIVATE rtosdev_all Threads::Threads)
+# 加固分帧（4 字节魔数 + 长度帧头）：断言方向默认指向"加固后行为"，
+# 回归"伪长度前缀 / 截断帧不再吞掉后续真帧"。
+target_compile_definitions(frame_boundary_test PRIVATE RTOSDEV_FRAME_HARDENED=1)
+rtosdev_module_warnings(frame_boundary_test)
+add_test(NAME frame_boundary COMMAND frame_boundary_test)

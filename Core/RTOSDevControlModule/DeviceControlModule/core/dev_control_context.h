@@ -33,8 +33,9 @@ struct LogicalAxisBinding {
 /// 解析后的轴目标
 struct AxisTarget {
     electric::AxisCardDriver* card = nullptr;
-    hal::IAxisCardInterface* iface = nullptr;
+    hal::IAxisControl* iface = nullptr;
     std::string cardGuid;
+    std::string axisGuid;    // 逻辑轴 GUID（卡驱动 execCmd 按此寻址）
     int axisIndex = 0;
 };
 
@@ -81,6 +82,9 @@ public:
         }
     }
 
+    /// 当前逻辑轴绑定表条目数（初始化自检打印用）
+    std::size_t axisBindingCount() const { return axisBindings_.size(); }
+
     /// 逻辑轴 GUID -> 轴目标。返回 false 表示无绑定。
     bool resolveLogicalAxis(const std::string& logicalAxisGuid, AxisTarget& out) const {
         auto it = axisBindings_.find(logicalAxisGuid);
@@ -89,12 +93,12 @@ public:
             std::string cardGuid;
             int idx = 0;
             if (electrical_ && electrical_->tryGetLogicalAxis(logicalAxisGuid, cardGuid, idx)) {
-                return fillByCard(cardGuid, idx, out);
+                return fillByCard(cardGuid, idx, logicalAxisGuid, out);
             }
             return false;
         }
         const LogicalAxisBinding& b = it->second;
-        return fillByCard(b.cardGuid, b.axisIndex, out);
+        return fillByCard(b.cardGuid, b.axisIndex, b.axisGuid, out);
     }
 
     /// 为逻辑轴加锁（失败返回 nullptr）。对应 LockAxis。
@@ -140,12 +144,15 @@ public:
     }
 
 private:
-    bool fillByCard(const std::string& cardGuid, int axisIndex, AxisTarget& out) const {
+    bool fillByCard(const std::string& cardGuid, int axisIndex,
+                    const std::string& axisGuid, AxisTarget& out) const {
+        if (!electrical_) return false;
         electric::AxisCardDriver* card = electrical_->tryGetCard(cardGuid);
         if (!card) return false;
         out.card = card;
         out.iface = card->iface();
         out.cardGuid = cardGuid;
+        out.axisGuid = axisGuid;   // 卡驱动 execCmd 按轴 GUID 寻址
         out.axisIndex = axisIndex;
         return out.iface != nullptr;
     }

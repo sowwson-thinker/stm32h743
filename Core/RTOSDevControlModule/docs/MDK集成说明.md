@@ -128,7 +128,7 @@ PROJECT_PART_ENABLE_RUNTIME_HW_CONFIG=0    // 是否允许运行期下发硬件�
 
 | 框架接口 | 真机落点 | 现有 C 驱动符号 |
 | --- | --- | --- |
-| `IAxisCardInterface` | 脉冲型步进单轴 | `motor_init/motor_enable/motor_dir/motor_set_pulse_freq/motor_stop` |
+| `IAxisCardInterface` | 脉冲型步进单轴 | `motor_enable/motor_dir/motor_set_pulse_freq/motor_stop`（`motor_init` 已移除） |
 | `IDeviceInterface` | LED 数字输出 / KEY 数字输入 / 压力模拟量 | `APP_IO_Init/ReadDigitalInputs/WriteDigitalOutputs`、`g_pressure.i32Pressure_mN` |
 | `IVisionInterface` | 本板无相机 | 返回未就绪占位 |
 

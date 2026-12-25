@@ -31,15 +31,22 @@ struct AxisInfo {
 class AxisCardDriver {
 public:
     AxisCardDriver(std::string cardGuid, std::string cardName,
-                     hal::IAxisCardInterface* iface)
+                     hal::IAxisControl* iface)
         : cardGuid_(std::move(cardGuid)), cardName_(std::move(cardName)), iface_(iface) {}
 
     const std::string& guid() const { return cardGuid_; }
     const std::string& name() const { return cardName_; }
-    hal::IAxisCardInterface* iface() const { return iface_; }
+    hal::IAxisControl* iface() const { return iface_; }
 
-    // 轴表（由电气配置初始化）
-    void addAxis(const AxisInfo& info) { axes_.push_back(info); }
+    // 轴表（由电气配置初始化）。登记的同时把"轴 GUID/别名 -> 物理轴号"绑给卡驱动，
+    // 这样卡驱动的 execCmd 只需强类型参数里的轴 GUID 即可定位物理轴
+    //（对应 G5 由 IniMotionCard 配置建立轴表后统一按轴寻址）。
+    void addAxis(const AxisInfo& info) {
+        axes_.push_back(info);
+        if (!iface_) return;
+        iface_->bindAxisGuid(info.axisIndex, info.axisGuid);
+        if (!info.alias.empty()) iface_->bindAxisGuid(info.axisIndex, info.alias);
+    }
     const std::vector<AxisInfo>& axes() const { return axes_; }
 
     bool resolveAxis(const std::string& axisGuid, int& outIndex) const {
@@ -55,7 +62,7 @@ public:
 private:
     std::string cardGuid_;
     std::string cardName_;
-    hal::IAxisCardInterface* iface_;
+    hal::IAxisControl* iface_;
     std::vector<AxisInfo> axes_;
 };
 
@@ -63,16 +70,20 @@ private:
 class DeviceDriver {
 public:
     DeviceDriver(std::string deviceGuid, std::string deviceName,
-                 hal::IDeviceInterface* iface)
+                 hal::IAnalogStateIOBase* iface)
         : guid_(std::move(deviceGuid)), name_(std::move(deviceName)), iface_(iface) {}
 
     const std::string& guid() const { return guid_; }
     const std::string& name() const { return name_; }
-    hal::IDeviceInterface* iface() const { return iface_; }
+    hal::IAnalogStateIOBase* iface() const { return iface_; }
 
     bool resolveIo(const std::string& ioGuid, hal::IoChannelInfo& out) const {
         if (!iface_) return false;
-        for (const auto& ch : iface_->ioChannels()) {
+        // 对应 IAnalogStateIOBase 的 StateChannelInfos / AnalogChannelInfos 两张表
+        for (const auto& ch : iface_->stateChannelInfos()) {
+            if (ch.guid == ioGuid) { out = ch; return true; }
+        }
+        for (const auto& ch : iface_->analogChannelInfos()) {
             if (ch.guid == ioGuid) { out = ch; return true; }
         }
         return false;
@@ -81,24 +92,24 @@ public:
 private:
     std::string guid_;
     std::string name_;
-    hal::IDeviceInterface* iface_;
+    hal::IAnalogStateIOBase* iface_;
 };
 
 /// 视觉分析对象
 class VisionDriver {
 public:
     VisionDriver(std::string visionGuid, std::string visionName,
-                 hal::IVisionInterface* iface)
+                 hal::IVisionDriver* iface)
         : guid_(std::move(visionGuid)), name_(std::move(visionName)), iface_(iface) {}
 
     const std::string& guid() const { return guid_; }
     const std::string& name() const { return name_; }
-    hal::IVisionInterface* iface() const { return iface_; }
+    hal::IVisionDriver* iface() const { return iface_; }
 
 private:
     std::string guid_;
     std::string name_;
-    hal::IVisionInterface* iface_;
+    hal::IVisionDriver* iface_;
 };
 
 }  // namespace electric

@@ -21,6 +21,8 @@
 #include <condition_variable>
 #include <deque>
 #include <mutex>
+#else
+#error "必须定义 RTOSDEV_TARGET_FREERTOS 或 RTOSDEV_TARGET_POSIX 之一"
 #endif
 
 namespace RTOSDevControlModule {

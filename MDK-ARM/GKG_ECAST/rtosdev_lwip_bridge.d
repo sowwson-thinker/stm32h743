@@ -138,6 +138,7 @@ gkg_ecast/rtosdev_lwip_bridge.o: \
   ..\Middlewares\Third_Party\LwIP\src\include\lwip\prot\icmp.h \
   ..\Middlewares\Third_Party\LwIP\src\include\lwip\tcpip.h \
   ..\Middlewares\Third_Party\LwIP\src\include\lwip\timeouts.h \
+  ..\Core\RTOSDevControlModule\CommonModule\os\os_diag.h \
   ..\Core\RTOSDevControlModule\CommonModule\os\os_message_queue.h \
   ..\Core\RTOSDevControlModule\CommonModule\os\os_priority.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\app\dev_control_module_mng.h \
@@ -162,6 +163,7 @@ gkg_ecast/rtosdev_lwip_bridge.o: \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\dev_control_callback.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\driver_objects.h \
   ..\Core\RTOSDevControlModule\AxisCardModule\interface\hardware_interface.h \
+  ..\Core\RTOSDevControlModule\AxisCardModule\interface\axis_card_cmd.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\factory\driver_factories.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\param\dev_control_param_binder.h \
   ..\Core\RTOSDevControlModule\AxisCardModule\interface\hardware_platform.h \

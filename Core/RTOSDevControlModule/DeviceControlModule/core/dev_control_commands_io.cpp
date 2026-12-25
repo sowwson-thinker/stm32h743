@@ -64,8 +64,8 @@ public:
             return resp;
         }
 
-        // 设备驱动对象 -> 设备接口写数字量
-        int rc = dev->iface()->writeDigital(ch.channel, p.level);
+        // 设备驱动对象 -> 设备接口写数字量（按通道 GUID 寻址，对应 WriteState）
+        int rc = dev->iface()->writeState(ch.guid, p.level);
         if (rc != 0) {
             resp->setError("IO输出失败，错误码:" + std::to_string(rc));
             return resp;
@@ -91,7 +91,7 @@ public:
         }
 
         bool level = false;
-        int rc = dev->iface()->readDigital(ch.channel, true, level);
+        int rc = dev->iface()->readState(ch.guid, level);
         if (rc != 0) {
             resp->setError("IO输入读取失败，错误码:" + std::to_string(rc));
             return resp;
@@ -124,7 +124,7 @@ public:
         int waited = 0;
         bool last = false;
         for (;;) {
-            if (dev->iface()->readDigital(ch.channel, true, last) == 0 && last == p.level) {
+            if (dev->iface()->readState(ch.guid, last) == 0 && last == p.level) {
                 // 对应 WaitIOInput_Response.IsMatched / LastLevel
                 resp->isMatched = true;
                 resp->lastLevel = last;

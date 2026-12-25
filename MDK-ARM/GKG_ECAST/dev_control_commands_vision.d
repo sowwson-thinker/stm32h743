@@ -76,9 +76,11 @@ gkg_ecast/dev_control_commands_vision.o: \
   ..\Core\RTOSDevControlModule\CommonModule\os\os_mutex.h \
   ..\Drivers\CMSIS\RTOS2\Include\cmsis_os2.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\module_electrical_manager.h \
+  ..\Core\RTOSDevControlModule\CommonModule\os\os_diag.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\dev_control_callback.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\driver_objects.h \
   ..\Core\RTOSDevControlModule\AxisCardModule\interface\hardware_interface.h \
+  ..\Core\RTOSDevControlModule\AxisCardModule\interface\axis_card_cmd.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\factory\driver_factories.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\param\dev_control_param_binder.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_cmd_ids.h

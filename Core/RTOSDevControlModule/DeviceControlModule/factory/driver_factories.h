@@ -62,11 +62,11 @@ struct VisionCfg {
 
 // 接口提供函数：拿到完整配置（含 GUID / 轴表），创建具体硬件接口实现。
 using AxisInterfaceMaker =
-    std::function<hal::IAxisCardInterface*(const AxisCardCfg&)>;
+    std::function<hal::IAxisControl*(const AxisCardCfg&)>;
 using DeviceInterfaceMaker =
-    std::function<hal::IDeviceInterface*(const DeviceCfg&)>;
+    std::function<hal::IAnalogStateIOBase*(const DeviceCfg&)>;
 using VisionInterfaceMaker =
-    std::function<hal::IVisionInterface*(const VisionCfg&)>;
+    std::function<hal::IVisionDriver*(const VisionCfg&)>;
 
 // 平台兜底：注册表未命中时向板级硬件平台要接口实现。
 using AxisInterfaceSupplier = AxisInterfaceMaker;
@@ -93,10 +93,10 @@ public:
     std::shared_ptr<AxisCardDriver> create(const AxisCardCfg& cfg);
 
 private:
-    hal::IAxisCardInterface* resolveInterface(const AxisCardCfg& cfg);
+    hal::IAxisControl* resolveInterface(const AxisCardCfg& cfg);
     std::map<std::string, AxisInterfaceMaker> makers_;
     AxisInterfaceSupplier fallback_;
-    std::vector<std::unique_ptr<hal::IAxisCardInterface>> owned_;
+    std::vector<std::unique_ptr<hal::IAxisControl>> owned_;
 };
 
 /// 设备驱动工厂对象
@@ -117,10 +117,10 @@ public:
     std::shared_ptr<DeviceDriver> create(const DeviceCfg& cfg);
 
 private:
-    hal::IDeviceInterface* resolveInterface(const DeviceCfg& cfg);
+    hal::IAnalogStateIOBase* resolveInterface(const DeviceCfg& cfg);
     std::map<std::string, DeviceInterfaceMaker> makers_;
     DeviceInterfaceSupplier fallback_;
-    std::vector<std::unique_ptr<hal::IDeviceInterface>> owned_;
+    std::vector<std::unique_ptr<hal::IAnalogStateIOBase>> owned_;
 };
 
 /// 视觉分析工厂对象
@@ -141,10 +141,10 @@ public:
     std::shared_ptr<VisionDriver> create(const VisionCfg& cfg);
 
 private:
-    hal::IVisionInterface* resolveInterface(const VisionCfg& cfg);
+    hal::IVisionDriver* resolveInterface(const VisionCfg& cfg);
     std::map<std::string, VisionInterfaceMaker> makers_;
     VisionInterfaceSupplier fallback_;
-    std::vector<std::unique_ptr<hal::IVisionInterface>> owned_;
+    std::vector<std::unique_ptr<hal::IVisionDriver>> owned_;
 };
 
 }  // namespace electric

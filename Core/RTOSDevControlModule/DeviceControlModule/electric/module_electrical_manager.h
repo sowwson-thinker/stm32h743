@@ -23,6 +23,7 @@
 #include <string>
 #include <vector>
 
+#include "CommonModule/os/os_diag.h"
 #include "CommonModule/os/os_mutex.h"
 #include "DeviceControlModule/electric/dev_control_callback.h"
 #include "DeviceControlModule/electric/driver_objects.h"
@@ -79,11 +80,19 @@ public:
         visionByGuid_.clear();
 
         int okCards = 0;
+        RTOSDEV_DIAG("[INIT] electrical build begin: cards=%u devices=%u visions=%u\n",
+                     static_cast<unsigned>(cfg.cards.size()),
+                     static_cast<unsigned>(cfg.devices.size()),
+                     static_cast<unsigned>(cfg.visions.size()));
         for (const auto& cc : cfg.cards) {
             if (addCardLocked(cc, errMsg)) ++okCards;
         }
         for (const auto& dc : cfg.devices) addDeviceLocked(dc, errMsg);
         for (const auto& vc : cfg.visions) addVisionLocked(vc, errMsg);
+        RTOSDEV_DIAG("[INIT] electrical build end: cards ok=%d / %u, devices=%u, visions=%u\n",
+                     okCards, static_cast<unsigned>(cfg.cards.size()),
+                     static_cast<unsigned>(devices_.size()),
+                     static_cast<unsigned>(visions_.size()));
         return okCards;
     }
 
@@ -222,10 +231,15 @@ private:
         if (!drv) {
             errMsg = "运控卡初始化失败，运控卡类型ID：" + cc.cardType +
                      "，运控卡名称:" + cc.cardName;
+            RTOSDEV_DIAG("[INIT]   card FAIL: type=%s name=%s err=%s\n",
+                         cc.cardType.c_str(), cc.cardName.c_str(), errMsg.c_str());
             return false;
         }
         cardByGuid_[drv->guid()] = drv;
         cards_.push_back(drv);
+        RTOSDEV_DIAG("[INIT]   card OK: guid=%s type=%s name=%s axes=%u\n",
+                     drv->guid().c_str(), cc.cardType.c_str(), drv->name().c_str(),
+                     static_cast<unsigned>(drv->axes().size()));
         return true;
     }
     bool addDeviceLocked(const DeviceCfg& dc, std::string& errMsg) {
@@ -233,10 +247,14 @@ private:
         if (!drv) {
             errMsg = "设备初始化失败，设备类型ID：" + dc.deviceType +
                      "，设备名称:" + dc.deviceName;
+            RTOSDEV_DIAG("[INIT]   device FAIL: type=%s name=%s err=%s\n",
+                         dc.deviceType.c_str(), dc.deviceName.c_str(), errMsg.c_str());
             return false;
         }
         deviceByGuid_[drv->guid()] = drv;
         devices_.push_back(drv);
+        RTOSDEV_DIAG("[INIT]   device OK: guid=%s type=%s name=%s\n",
+                     drv->guid().c_str(), dc.deviceType.c_str(), drv->name().c_str());
         return true;
     }
     bool addVisionLocked(const VisionCfg& vc, std::string& errMsg) {
@@ -244,10 +262,14 @@ private:
         if (!drv) {
             errMsg = "视觉设备初始化失败，视觉类型ID：" + vc.visionType +
                      "，视觉名称:" + vc.visionName;
+            RTOSDEV_DIAG("[INIT]   vision FAIL: type=%s name=%s err=%s\n",
+                         vc.visionType.c_str(), vc.visionName.c_str(), errMsg.c_str());
             return false;
         }
         visionByGuid_[drv->guid()] = drv;
         visions_.push_back(drv);
+        RTOSDEV_DIAG("[INIT]   vision OK: guid=%s type=%s name=%s\n",
+                     drv->guid().c_str(), vc.visionType.c_str(), drv->name().c_str());
         return true;
     }
 

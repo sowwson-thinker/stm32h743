@@ -3,13 +3,13 @@
 //   SearchMark / CreateModel / SearchBlob / CalibrateFor9Pt / CalibForFlying /
 //   CoordinateTransform / ScanCode / GetFlyingRst / GrabOne / SetIOInstance
 //
-// 寻址与 G5 一致：参数携带 VisionID（视觉分析设备 GUID），经 BasicRobot 的
-// getVisionDriverByParam 选择视觉驱动；这里经模块电气管理解析到视觉驱动对象。
-// 本控制板通常不接相机（架构图视觉为独立工厂分支），未配置视觉设备时返回明确
-// 错误，配置了仿真视觉时返回 analyze() 的占位结果，命令链路仍可完整验证。
+// 寻址与 G5 一致：参数携带 VisionID（视觉分析设备 GUID），经模块电气管理解析到
+// 视觉驱动对象；本控制板通常不接相机，未配置视觉设备时返回明确错误，
+// 配置了仿真视觉时返回占位结果，命令链路仍可完整验证。
 //
-// 本轮改造：参数与响应改用 G5 强类型对象（VisionParamBase.visionID +
-// VisionCommandParam.modelName），命令体不再读 JSON 键。
+// 与卡驱动一致，视觉动作也全部收敛到命令总线式：
+//   业务参数 -> hal::VisionCommandParam（G5 强类型）-> IVisionDriver::execCmd，
+// 真机（Stm32VisionDriver）与主机仿真（VirtualVisionDriver）两条实现路径同构。
 // ============================================================================
 
 #include <memory>
@@ -18,6 +18,7 @@
 #include "DeviceControlModule/core/dev_control_cmd_executor.h"
 #include "DeviceControlModule/core/dev_control_cmd_ids.h"
 #include "DeviceControlModule/core/idev_control_cmd.h"
+#include "AxisCardModule/interface/axis_card_cmd.h"
 
 namespace RTOSDevControlModule {
 namespace core {
@@ -42,17 +43,29 @@ electric::VisionDriver* pickVision(DevControlContext& ctx,
     return all.front();
 }
 
-// 触发一次分析；失败时把驱动返回的说明写进响应。
-bool runAnalyze(electric::VisionDriver* v,
-                const std::string& model,
-                DevControlCmdResponseBase& resp,
-                hal::VisionResult& out) {
-    int rc = v->iface()->analyze(model, out);
-    if (rc != 0 || !out.ok) {
-        resp.setError(out.message.empty() ? "视觉分析未就绪或执行失败" : out.message);
-        return false;
+// 视觉命令统一落点：业务参数 -> hal::VisionCommandParam -> IVisionDriver::execCmd。
+// 失败时把驱动返回的说明写进响应；成功返回驱动响应对象（调用方可取补偿字段）。
+std::unique_ptr<hal::Vision_Cmd_Response_Base> runVisionCmd(
+    electric::VisionDriver* v,
+    const std::string& cmdId,
+    const std::string& model,
+    const std::string& visionId,
+    DevControlCmdResponseBase& resp) {
+    hal::VisionCommandParam vp;
+    vp.visionID  = visionId;
+    vp.cmdId     = cmdId;
+    vp.modelName = model;
+
+    auto rr = v->iface()->execCmd(cmdId, vp);
+    if (!rr || rr->result != 0 || !rr->ok) {
+        std::string msg = "视觉设备未就绪或执行失败";
+        if (rr) {
+            if (!rr->errorMsg.empty())      msg = rr->errorMsg;
+            else if (!rr->message.empty())  msg = rr->message;
+        }
+        resp.setError(msg);
     }
-    return true;
+    return rr;
 }
 
 // 有补偿结果产出的视觉命令（OffsetX/OffsetY/Angle 回填到对应响应类）
@@ -66,11 +79,12 @@ public:                                                                         
         auto resp = std::make_unique<RESPCLASS>();                               \
         electric::VisionDriver* v = pickVision(ctx, p.visionID, *resp);          \
         if (!v) return resp;                                                     \
-        hal::VisionResult r;                                                     \
-        if (!runAnalyze(v, p.commandParam.modelName, *resp, r)) return resp;     \
-        resp->offsetX = r.offsetX;                                               \
-        resp->offsetY = r.offsetY;                                               \
-        resp->angle = r.angle;                                                   \
+        auto rr = runVisionCmd(v, ID, p.commandParam.modelName,                  \
+                               p.visionID, *resp);                               \
+        if (!rr || rr->result != 0 || !rr->ok) return resp;                      \
+        resp->offsetX = rr->offsetX;                                             \
+        resp->offsetY = rr->offsetY;                                             \
+        resp->angle = rr->angle;                                                 \
         resp->setOK();                                                           \
         return resp;                                                             \
     }                                                                            \
@@ -81,7 +95,7 @@ VISION_RESULT_CMD(CmdSearchMark, SearchMark_Param,
 
 #undef VISION_RESULT_CMD
 
-// 只要求分析成功的视觉命令（响应类本身无补偿字段）
+// 只要求执行成功的视觉命令（响应类本身无补偿字段）
 #define VISION_OK_CMD(CLASS, PARAMCLASS, ID, RESPCLASS)                          \
 class CLASS : public IDevControlCmd {                                            \
 public:                                                                          \
@@ -92,8 +106,9 @@ public:                                                                         
         auto resp = std::make_unique<RESPCLASS>();                               \
         electric::VisionDriver* v = pickVision(ctx, p.visionID, *resp);          \
         if (!v) return resp;                                                     \
-        hal::VisionResult r;                                                     \
-        if (!runAnalyze(v, p.commandParam.modelName, *resp, r)) return resp;     \
+        auto rr = runVisionCmd(v, ID, p.commandParam.modelName,                  \
+                               p.visionID, *resp);                               \
+        if (!rr || rr->result != 0 || !rr->ok) return resp;                      \
         resp->setOK();                                                           \
         return resp;                                                             \
     }                                                                            \
@@ -123,11 +138,9 @@ public:                                                                         
         auto resp = std::make_unique<RESPCLASS>();                               \
         electric::VisionDriver* v = pickVision(ctx, p.visionID, *resp);          \
         if (!v) return resp;                                                     \
-        hal::VisionResult r;                                                     \
-        if (v->iface()->analyze(p.commandParam.modelName, r) != 0) {            \
-            resp->setError("视觉设备未就绪");                                    \
-            return resp;                                                         \
-        }                                                                        \
+        auto rr = runVisionCmd(v, ID, p.commandParam.modelName,                  \
+                               p.visionID, *resp);                               \
+        if (!rr || rr->result != 0 || !rr->ok) return resp;                      \
         resp->setOK();                                                           \
         return resp;                                                             \
     }                                                                            \
@@ -153,11 +166,9 @@ public:
         electric::VisionDriver* v = pickVision(ctx, p.visionID, *resp);
         if (!v) return resp;
 
-        hal::VisionResult r;
-        if (v->iface()->analyze(std::string(), r) != 0) {
-            resp->setError("视觉设备未就绪");
-            return resp;
-        }
+        auto rr = runVisionCmd(v, hal::VisionCmdIds::GrabOne, std::string(),
+                               p.visionID, *resp);
+        if (!rr || rr->result != 0 || !rr->ok) return resp;
         resp->setOK();
         return resp;
     }
@@ -176,14 +187,12 @@ public:
         electric::VisionDriver* v = pickVision(ctx, p.visionID, *resp);
         if (!v) return resp;
 
-        hal::VisionResult r;
-        if (v->iface()->analyze(std::string(), r) != 0 || !r.ok) {
-            resp->setError("暂无飞行拍摄结果");
-            return resp;
-        }
-        resp->offsetX = r.offsetX;
-        resp->offsetY = r.offsetY;
-        resp->angle = r.angle;
+        auto rr = runVisionCmd(v, hal::VisionCmdIds::GetFlyingRst, std::string(),
+                               p.visionID, *resp);
+        if (!rr || rr->result != 0 || !rr->ok) return resp;
+        resp->offsetX = rr->offsetX;
+        resp->offsetY = rr->offsetY;
+        resp->angle = rr->angle;
         resp->setOK();
         return resp;
     }

@@ -9,7 +9,7 @@
 // 为什么单独一层：通信方式由项目配置（DeviceControlModule/config/project_parts.hpp）在装配期选定，
 // 卡型决定"接口实现类"，通信方式决定"transport"。下面两个 transport 实现按编译开关
 // 条件编译：本项目没用到的总线会被整体裁掉，根本不出现在编译产物里。
-// IAxisCardInterface 的 15 个虚函数、命令层、电气层代码一律不感知总线。
+// IAxisControl 的 15 个虚函数、命令层、电气层代码一律不感知总线。
 //
 // 约定：BusWriteFn / BusReadFn 的 addr 参数语义为"对象键" = (index << 16) | sub，
 //   由各平台注入的底层函数自行解释：
@@ -136,7 +136,7 @@ private:
 ///
 /// 地址换算：offset = ((index & 0x0FFF) | (sub & 0x0F)) * 4，即
 ///   4KB 对象空间（0x6000~0x6FFF）× 每对象槽 4 字节，子索引低 4 位并入偏移。
-///   运控卡按轴偏移叠加对象索引（见 Cia402AxisCard::kAxisObjectStride），
+///   运控卡按轴偏移叠加对象索引（见 Cia402AxisControl::kAxisObjectStride），
 ///   因此默认 16KB 窗口可容纳 16 轴 × 256 对象槽。
 class FmcTransport : public IBusTransport {
 public:

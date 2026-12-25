@@ -43,7 +43,8 @@ gkg_ecast/app_task_tcp_devctrl.o: \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_tim_ex.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart_ex.h \
-  ..\LWIP\App\lwip.h \
+  ..\Drivers\BSP\Components\IIC\myiic.h \
+  ..\Drivers\BSP\Components\PCF8574\pcf8574.h ..\LWIP\App\lwip.h \
   ..\Middlewares\Third_Party\LwIP\src\include\lwip\opt.h \
   ..\LWIP\Target\lwipopts.h \
   ..\Middlewares\Third_Party\LwIP\src\include\lwip\debug.h \
@@ -84,4 +85,5 @@ gkg_ecast/app_task_tcp_devctrl.o: \
   ..\Drivers\CMSIS\RTOS2\Include\cmsis_os2.h ..\LWIP\Target\ethernetif.h \
   ..\Middlewares\Third_Party\FreeRTOS\Source\CMSIS_RTOS_V2\cmsis_os.h \
   ..\Middlewares\Third_Party\LwIP\src\include\lwip\tcpip.h \
+  ..\Core\App\tcp_server_c.h \
   ..\Core\RTOSDevControlModule\NetworkModule\transport\lwip\rtosdev_lwip_bridge.h

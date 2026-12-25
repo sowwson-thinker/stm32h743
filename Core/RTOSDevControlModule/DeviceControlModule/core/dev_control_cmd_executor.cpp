@@ -1,5 +1,7 @@
 #include "DeviceControlModule/core/dev_control_cmd_executor.h"
 
+#include "CommonModule/os/os_diag.h"
+
 // <exception> 只在启用异常的主机构建里需要；真机 -fno-exceptions 下不引入。
 #if defined(__cpp_exceptions)
 #include <exception>
@@ -17,6 +19,10 @@ DevControlCmdExecutor::DevControlCmdExecutor(
     context_->setElectricalChangedHandler([this] { rebuildAxisBindings(); });
     loadAxisBindings();
     registerBuiltinCommands();
+    RTOSDEV_DIAG("[INIT] executor ready: cmds=%u binders=%u axisBindings=%u\n",
+                 static_cast<unsigned>(plugins_.count()),
+                 static_cast<unsigned>(paramBinder_.count()),
+                 static_cast<unsigned>(context_->axisBindingCount()));
 }
 
 void DevControlCmdExecutor::loadAxisBindings() {

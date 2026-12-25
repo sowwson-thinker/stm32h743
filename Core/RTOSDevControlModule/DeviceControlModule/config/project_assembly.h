@@ -107,7 +107,7 @@ inline electric::ModuleElectricalCfg buildWiringCfg() {
 inline void registerWiringInterfaces(app::DevControlModuleMng* module) {
     if (module == nullptr) return;
 
-    auto maker = [](const electric::AxisCardCfg& c) -> hal::IAxisCardInterface* {
+    auto maker = [](const electric::AxisCardCfg& c) -> hal::IAxisControl* {
         // 先按 GUID 精确匹配接线声明；未逐台声明时（运行期增量装配路径），
         // 按型号沿用项目配置里声明过的通信方式——总线形态仍由项目配置决定。
         const CardWiring* w = findCardWiring(c.cardGuid);
@@ -116,7 +116,7 @@ inline void registerWiringInterfaces(app::DevControlModuleMng* module) {
         if (w->bus == BusKind::BoardDirect) return nullptr;  // 板级直连卡由平台注册
         std::unique_ptr<hal::IBusTransport> bus = makePlatformBusTransport(*w);
         if (bus == nullptr) return nullptr;
-        return new hal::Cia402AxisCard(c.cardGuid, int(c.axes.size()), std::move(bus),
+        return new hal::Cia402AxisControl(c.cardGuid, int(c.axes.size()), std::move(bus),
                                          w->pulsePerUnit);
     };
 

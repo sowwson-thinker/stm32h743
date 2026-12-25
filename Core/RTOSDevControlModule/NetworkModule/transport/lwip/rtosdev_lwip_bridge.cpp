@@ -19,6 +19,7 @@
 #include "lwip/pbuf.h"
 #include "lwip/tcpip.h"  // tcpip_callback / tcpip_callback_fn（NO_SYS=0 时声明）
 
+#include "CommonModule/os/os_diag.h"
 #include "CommonModule/os/os_message_queue.h"
 #include "CommonModule/os/os_priority.h"
 #include "DeviceControlModule/app/dev_control_module_mng.h"
@@ -127,21 +128,30 @@ err_t onPoll(void* arg, tcp_pcb* tpcb);
 void doListen(void* /*arg*/) {
     if (s_listenPcb) return;
     tcp_pcb* pcb = tcp_new();
-    if (!pcb) return;
+    if (!pcb) {
+        RTOSDEV_DIAG("[INIT] tcp listen FAILED: tcp_new null\n");
+        return;
+    }
     ip_set_option(pcb, SOF_REUSEADDR);
     err_t err = tcp_bind(pcb, IP_ADDR_ANY, g_rtosdev_tcp_port);
     if (err != ERR_OK) {
         tcp_close(pcb);
+        RTOSDEV_DIAG("[INIT] tcp listen FAILED: bind port=%u err=%d\n",
+                     static_cast<unsigned>(g_rtosdev_tcp_port), static_cast<int>(err));
         return;
     }
     tcp_pcb* listen = tcp_listen(pcb);
     if (!listen) {
         tcp_close(pcb);
+        RTOSDEV_DIAG("[INIT] tcp listen FAILED: tcp_listen null port=%u\n",
+                     static_cast<unsigned>(g_rtosdev_tcp_port));
         return;
     }
     tcp_arg(listen, nullptr);
     tcp_accept(listen, onAccept);
     s_listenPcb = listen;
+    RTOSDEV_DIAG("[INIT] tcp listen OK: port=%u\n",
+                 static_cast<unsigned>(g_rtosdev_tcp_port));
 }
 
 err_t onAccept(void* /*arg*/, tcp_pcb* newpcb, err_t err) {
@@ -154,6 +164,7 @@ err_t onAccept(void* /*arg*/, tcp_pcb* newpcb, err_t err) {
     tcp_err(newpcb, onErr);
     tcp_sent(newpcb, onSent);
     tcp_poll(newpcb, onPoll, 4);
+    RTOSDEV_DIAG("[NET] client accepted\n");
     return ERR_OK;
 }
 
@@ -175,6 +186,7 @@ err_t onRecv(void* arg, tcp_pcb* tpcb, pbuf* p, err_t err) {
             ctx->pcb = nullptr;
             ctx->closed = true;
             ctx->release();
+            RTOSDEV_DIAG("[NET] client disconnected\n");
         }
         return ERR_OK;
     }
@@ -196,6 +208,7 @@ void onErr(void* arg, err_t /*err*/) {
         ctx->pcb = nullptr;
         ctx->closed = true;
         ctx->release();
+        RTOSDEV_DIAG("[NET] connection error\n");
     }
 }
 
@@ -210,16 +223,28 @@ err_t onPoll(void* /*arg*/, tcp_pcb* /*tpcb*/) { return ERR_OK; }
 extern "C" int RTOSDEV_Init(void) {
     if (!g_txQueue) g_txQueue = new (std::nothrow) MessageQueue(32);
     if (!g_channel) g_channel = new (std::nothrow) CommandChannel(16);
-    if (s_module) return 0;
+    RTOSDEV_DIAG("[INIT] rtosdev: txQueue=%s channel=%s\n",
+                 g_txQueue ? "ok" : "NULL", g_channel ? "ok" : "NULL");
+    if (s_module) {
+        RTOSDEV_DIAG("[INIT] rtosdev: module already initialized, reuse\n");
+        return 0;
+    }
     s_module = RtosDevPlatform_GetModule();
+    RTOSDEV_DIAG("[INIT] rtosdev: platform module=%s\n", s_module ? "ok" : "NULL");
     return s_module ? 0 : -1;
 }
 
 extern "C" int RTOSDEV_TcpStart(uint16_t port) {
     g_rtosdev_tcp_port = port;
-    if (RTOSDEV_Init() != 0) return -1;
+    RTOSDEV_DIAG("[INIT] tcp start requested: port=%u\n", static_cast<unsigned>(port));
+    if (RTOSDEV_Init() != 0) {
+        RTOSDEV_DIAG("[INIT] tcp start FAILED: rtosdev init not ok\n");
+        return -1;
+    }
     // 在 tcpip 线程上下文创建监听 pcb（raw API 线程安全要求）
-    return tcpip_callback(doListen, nullptr) == ERR_OK ? 0 : -1;
+    err_t e = tcpip_callback(doListen, nullptr);
+    RTOSDEV_DIAG("[INIT] tcp start: tcpip_callback ret=%d\n", static_cast<int>(e));
+    return e == ERR_OK ? 0 : -1;
 }
 
 // 命令任务：阻塞取件 -> 执行阻塞型运动命令 -> 回包（经 sink 投 tcpip 线程）
@@ -240,6 +265,9 @@ extern "C" int RTOSDEV_CommandTaskStart(uint32_t prio) {
     attr.stack_size = RTOSDevControlModule::os::TaskStack::kCmdExecute;
     attr.priority = static_cast<osPriority_t>(prio);
     osThreadId_t t = osThreadNew(RTOSDEV_CommandTask, nullptr, &attr);
+    RTOSDEV_DIAG("[INIT] cmd task start: name=%s prio=%u stack=%u ret=%s\n",
+                 attr.name, static_cast<unsigned>(prio),
+                 static_cast<unsigned>(attr.stack_size), t ? "ok" : "NULL");
     return t ? 0 : -1;
 }
 

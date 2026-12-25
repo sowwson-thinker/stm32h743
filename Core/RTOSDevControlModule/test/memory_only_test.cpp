@@ -328,7 +328,7 @@ int main() {
     // 22) 总线卡实例就是 CiA402 实现，通信方式由装配期按项目配置选定
     if (busCardGuid != nullptr) {
         auto* drv = module->electrical()->tryGetCard(busCardGuid);
-        auto* card = dynamic_cast<hal::Cia402AxisCard*>(drv == nullptr ? nullptr : drv->iface());
+        auto* card = dynamic_cast<hal::Cia402AxisControl*>(drv == nullptr ? nullptr : drv->iface());
         CHECK(card != nullptr && std::string(card->transportName()) == busName,
               "接线表中的卡走项目配置选定的通信方式（非指令下发）");
     }
@@ -380,8 +380,8 @@ int main() {
     // 26) 注册一种新型号接口实现 + 经电气管理器增量装配（不依赖运行期指令）
     {
         module->registerAxisInterface("STEP_PULSE_ALT",
-            [](const electric::AxisCardCfg& c) -> hal::IAxisCardInterface* {
-                return new host::VirtualAxisCard(c.cardGuid, 1);
+            [](const electric::AxisCardCfg& c) -> hal::IAxisControl* {
+                return new host::VirtualAxisControl(c.cardGuid, 1);
             });
         electric::AxisCardCfg card;
         card.cardGuid = "CARD-NEW-0002";

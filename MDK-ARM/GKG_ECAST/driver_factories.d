@@ -67,4 +67,6 @@ gkg_ecast/driver_factories.o: \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\limits.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__split_buffer \
   ..\Core\RTOSDevControlModule\AxisCardModule\interface\hardware_interface.h \
+  ..\Core\RTOSDevControlModule\AxisCardModule\interface\axis_card_cmd.h \
+  ..\Core\RTOSDevControlModule\CommonModule\os\os_diag.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\driver_objects.h

@@ -1,50 +1,54 @@
 gkg_ecast/rtosdev_stm32_platform.o: \
   ..\Core\RTOSDevControlModule\AxisCardModule\platform\stm32\rtosdev_stm32_platform.cpp \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cstring \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cstdint \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__config \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdint.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdint.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cstring \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\string.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\string.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\memory \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__availability \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\type_traits \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cstddef \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\version \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stddef.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__nullptr \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\typeinfo \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\exception \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__memory\base.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__debug \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\map \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__tree \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\iterator \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\iosfwd \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\wchar.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stddef.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stddef.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__nullptr \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\wchar.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__functional_base \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\type_traits \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cstddef \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\version \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\typeinfo \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__availability \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\exception \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__memory\base.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__debug \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__undef_macros \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cstdlib \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdlib.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdlib.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cstdint \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdint.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdint.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\new \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\utility \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__tuple \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\initializer_list \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\memory \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\limits \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\iterator \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__functional_base \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\tuple \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdexcept \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__memory\allocator_traits.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__memory\pointer_traits.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__memory\utilities.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\string \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\string_view \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__string \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\algorithm \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\functional \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\bit \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__bits \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__node_handle \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\optional \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\string \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\string_view \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__string \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cstdio \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdio.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdio.h \
@@ -61,13 +65,10 @@ gkg_ecast/rtosdev_stm32_platform.o: \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\limits.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\limits.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__split_buffer \
+  ..\Core\RTOSDevControlModule\CommonModule\os\os_diag.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\app\dev_control_module_mng.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_cmd_executor.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_cmd_plugin_manager.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\map \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__tree \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__node_handle \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\optional \
   ..\Core\RTOSDevControlModule\DeviceControlModule\core\idev_control_cmd.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\param\dev_control_cmd_param.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\param\dev_control_cmd_response.h \
@@ -80,6 +81,7 @@ gkg_ecast/rtosdev_stm32_platform.o: \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\dev_control_callback.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\driver_objects.h \
   ..\Core\RTOSDevControlModule\AxisCardModule\interface\hardware_interface.h \
+  ..\Core\RTOSDevControlModule\AxisCardModule\interface\axis_card_cmd.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\factory\driver_factories.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\param\dev_control_param_binder.h \
   ..\Core\RTOSDevControlModule\AxisCardModule\interface\hardware_platform.h \

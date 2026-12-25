@@ -22,6 +22,7 @@
 #include <memory>
 #include <string>
 
+#include "CommonModule/os/os_diag.h"
 #include "DeviceControlModule/core/dev_control_cmd_executor.h"
 #include "DeviceControlModule/electric/module_electrical_manager.h"
 #include "DeviceControlModule/factory/driver_factories.h"
@@ -52,26 +53,43 @@ public:
         using namespace electric;
         ensureElectrical();  // 复用 init 前可能已注册的接口实现
 
+        RTOSDEV_DIAG("[INIT] module init begin: platform=%s\n",
+                     platform_ ? "ok" : "NULL");
+        RTOSDEV_DIAG("[INIT] wiring cfg: cards=%u devices=%u visions=%u\n",
+                     static_cast<unsigned>(electricalCfg_.cards.size()),
+                     static_cast<unsigned>(electricalCfg_.devices.size()),
+                     static_cast<unsigned>(electricalCfg_.visions.size()));
+
         // 平台兜底：工厂接口注册表未命中时，向板级硬件平台要接口实现。
         electrical_->setAxisFallback(
-            [this](const AxisCardCfg& c) -> hal::IAxisCardInterface* {
+            [this](const AxisCardCfg& c) -> hal::IAxisControl* {
                 return platform_->spawnAxis(c.cardType, c.cardGuid).release();
             });
         electrical_->setDeviceFallback(
-            [this](const DeviceCfg& c) -> hal::IDeviceInterface* {
+            [this](const DeviceCfg& c) -> hal::IAnalogStateIOBase* {
                 return platform_->spawnDevice(c.deviceType, c.deviceGuid).release();
             });
         electrical_->setVisionFallback(
-            [this](const VisionCfg& c) -> hal::IVisionInterface* {
+            [this](const VisionCfg& c) -> hal::IVisionDriver* {
                 return platform_->spawnVision(c.visionType, c.visionGuid).release();
             });
+        RTOSDEV_DIAG("[INIT] platform fallback wired (axis/device/vision)\n");
 
         int cards = electrical_->build(electricalCfg_, errMsg);
+        RTOSDEV_DIAG("[INIT] electrical build: ok cards=%d want=%u\n",
+                     cards, static_cast<unsigned>(electricalCfg_.cards.size()));
         if (cards <= 0) {
+            RTOSDEV_DIAG("[INIT] module init FAILED: no axis card created, err=%s\n",
+                         errMsg.c_str());
             return false;
         }
 
         executor_ = std::make_unique<core::DevControlCmdExecutor>(cfg_, electrical_);
+        RTOSDEV_DIAG("[INIT] module ready: cards=%u devices=%u visions=%u\n",
+                     static_cast<unsigned>(electrical_->cardCount()),
+                     static_cast<unsigned>(electrical_->deviceCount()),
+                     static_cast<unsigned>(electrical_->visionCount()));
+        RTOSDEV_DIAG("[INIT] module init OK\n");
         return true;
     }
 

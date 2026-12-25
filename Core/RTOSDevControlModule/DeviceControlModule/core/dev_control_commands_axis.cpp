@@ -10,13 +10,15 @@
 //   5) WaitAxisStop 等待到位（VelocityMove/Stop 除外）
 //   6) finally UnLockAxis
 //
-// 本轮改造：参数/响应都用 G5 强类型对象（经 static_cast 取回本指令的 *_Param），
-// 命令体里不再出现任何 JSON 键名与字符串取值。
+// 本轮改造：参数/响应都用 G5 强类型对象，并且动作全部收敛到命令总线式——
+// 业务参数 -> hal::*CommandParam（G5 强类型）-> IAxisControl::execCmd，
+// 命令体里不再出现任何 JSON 键名、字符串取值与卡驱动动作方法直调。
 // ============================================================================
 
 #include "DeviceControlModule/core/dev_control_cmd_executor.h"
 #include "DeviceControlModule/core/dev_control_cmd_ids.h"
 #include "DeviceControlModule/core/idev_control_cmd.h"
+#include "AxisCardModule/interface/axis_card_cmd.h"
 
 #include <cmath>
 #include <memory>
@@ -27,6 +29,26 @@ namespace RTOSDevControlModule {
 namespace core {
 
 namespace {
+
+// ---------------------------------------------------------------------------
+// 卡驱动共同落点：一切轴动作经命令总线下发，返回卡驱动 Result 码。
+// 与真机 Stm32AxisControl::execCmd / 主机 VirtualAxisControl::execCmd 同一入口。
+// ---------------------------------------------------------------------------
+int execCardCmd(const AxisTarget& t,
+                const std::string& cmdId,
+                const hal::AxisControl_Cmd_Param_Base& param) {
+    if (!t.iface) return -21;
+    auto r = t.iface->execCmd(cmdId, param);
+    if (!r) return -21;
+    return r->result;
+}
+
+int waitAxisStop(const AxisTarget& t, int timeoutMs) {
+    hal::WaitAxisStopCommandParam cp;
+    cp.guid = t.axisGuid;
+    cp.timeOut = timeoutMs;
+    return execCardCmd(t, hal::AxisControlCategoryBaseCmdIds::WaitAxisStop, cp);
+}
 
 // 解析逻辑轴并加锁，失败时回填错误并返回 false。
 // 对应 AxisControlCmdBase.LockAxis：绑定缺失抛异常，锁占用返回失败。
@@ -80,16 +102,23 @@ public:
 
         double tAcc = accelTimeSeconds(p.commandParam.speed, p.commandParam.acceleration);
         // 共同落点：AxisControlCategoryBaseCmdIds.AbsoluteMove
-        int rc = t.iface->absoluteMove(t.axisIndex, p.commandParam.targetPosition, 0.0,
-                                       p.commandParam.speed, tAcc, tAcc, tAcc, tAcc);
+        hal::AbsoluteMoveCommandParam cp;
+        cp.guid = t.axisGuid;
+        cp.pos = p.commandParam.targetPosition;
+        cp.startSpeed = 0.0;
+        cp.maxSpeed = p.commandParam.speed;
+        cp.accTimeT = tAcc;
+        cp.decTimeT = tAcc;
+        cp.accTimeS = tAcc;
+        cp.decTimeS = tAcc;
+        int rc = execCardCmd(t, hal::AxisControlCategoryBaseCmdIds::AbsoluteMove, cp);
         resp->responseResult = rc;
         if (rc != 0) {
             resp->setError("绝对移动失败，错误码:" + std::to_string(rc));
             return resp;
         }
         // 共同落点：WaitAxisStop(...,60000)
-        int wrc = t.iface->waitAxisStop(t.axisIndex, 60000);
-        if (wrc != 0) {
+        if (waitAxisStop(t, 60000) != 0) {
             resp->setError("等待轴停止超时", 1);
             return resp;
         }
@@ -117,15 +146,22 @@ public:
         }
 
         double tAcc = accelTimeSeconds(p.commandParam.speed, p.commandParam.acceleration);
-        int rc = t.iface->relativeMove(t.axisIndex, p.commandParam.distance, 0.0,
-                                       p.commandParam.speed, tAcc, tAcc, tAcc, tAcc);
+        hal::RelativeMoveCommandParam cp;
+        cp.guid = t.axisGuid;
+        cp.pos = p.commandParam.distance;
+        cp.startSpeed = 0.0;
+        cp.maxSpeed = p.commandParam.speed;
+        cp.accTimeT = tAcc;
+        cp.decTimeT = tAcc;
+        cp.accTimeS = tAcc;
+        cp.decTimeS = tAcc;
+        int rc = execCardCmd(t, hal::AxisControlCategoryBaseCmdIds::RelativeMove, cp);
         resp->responseResult = rc;
         if (rc != 0) {
             resp->setError("相对移动失败，错误码:" + std::to_string(rc));
             return resp;
         }
-        int wrc = t.iface->waitAxisStop(t.axisIndex, 60000);
-        if (wrc != 0) {
+        if (waitAxisStop(t, 60000) != 0) {
             resp->setError("等待轴停止超时", 1);
             return resp;
         }
@@ -152,14 +188,15 @@ public:
             return resp;
         }
 
-        int rc = t.iface->home(t.axisIndex);
+        hal::AxisHomeCommandParam cp;
+        cp.guid = t.axisGuid;
+        int rc = execCardCmd(t, hal::AxisControlCategoryBaseCmdIds::AxisHome, cp);
         resp->responseResult = rc;
         if (rc != 0) {
             resp->setError("回零失败，错误码:" + std::to_string(rc));
             return resp;
         }
-        int wrc = t.iface->waitAxisStop(t.axisIndex, 60000);
-        if (wrc != 0) {
+        if (waitAxisStop(t, 60000) != 0) {
             resp->setError("等待回零完成超时", 1);
             return resp;
         }
@@ -187,9 +224,12 @@ public:
         // G5 停轴方式 -> 卡驱动停轴方式：
         //   0 ImmediateStop   -> hal::STOP_EMG（立即停）
         //   1 DecelerationStop-> hal::STOP_DECEL（减速停）
-        hal::StopType how = (p.commandParam.axisControlAxisStopType == 0)
-                                ? hal::STOP_EMG : hal::STOP_DECEL;
-        int rc = t.iface->stopAxis(t.axisIndex, how);
+        hal::AxisStopCommandParam cp;
+        cp.guid = t.axisGuid;
+        cp.stopType = (p.commandParam.axisControlAxisStopType == 0)
+                          ? static_cast<int>(hal::STOP_EMG)
+                          : static_cast<int>(hal::STOP_DECEL);
+        int rc = execCardCmd(t, hal::AxisControlCategoryBaseCmdIds::AxisStop, cp);
         resp->responseResult = rc;
         if (rc != 0) {
             resp->setError("停轴失败，错误码:" + std::to_string(rc));
@@ -216,9 +256,11 @@ public:
             return resp;
         }
 
-        bool positive = p.commandParam.speed >= 0.0;
-        // 共同落点：VelocityMove（连续运动，不等待停止）
-        int rc = t.iface->jogMove(t.axisIndex, positive, std::fabs(p.commandParam.speed));
+        // 共同落点：VelocityMove（连续运动，不等待停止；速度符号即方向）
+        hal::VelocityMoveCommandParam cp;
+        cp.guid = t.axisGuid;
+        cp.maxSpeed = p.commandParam.speed;
+        int rc = execCardCmd(t, hal::AxisControlCategoryBaseCmdIds::VelocityMove, cp);
         resp->responseResult = rc;
         if (rc != 0) {
             resp->setError("连续运动失败，错误码:" + std::to_string(rc));
@@ -256,8 +298,17 @@ bool startInterpolation(DevControlContext& ctx,
             return false;
         }
         // 圆弧与直线在本板都按"绝对点位联动"落点（无硬件插补器）。
-        int rc = ia.target.iface->absoluteMove(ia.target.axisIndex, targets[i], 0.0,
-                                               speed, tAcc, tAcc, tAcc, tAcc);
+        hal::AbsoluteMoveCommandParam cp;
+        cp.guid = ia.target.axisGuid;
+        cp.pos = targets[i];
+        cp.startSpeed = 0.0;
+        cp.maxSpeed = speed;
+        cp.accTimeT = tAcc;
+        cp.decTimeT = tAcc;
+        cp.accTimeS = tAcc;
+        cp.decTimeS = tAcc;
+        int rc = execCardCmd(ia.target,
+                             hal::AxisControlCategoryBaseCmdIds::AbsoluteMove, cp);
         if (rc != 0) {
             resp.setError("插补启动失败，错误码:" + std::to_string(rc));
             return false;
@@ -265,7 +316,7 @@ bool startInterpolation(DevControlContext& ctx,
         held.push_back(std::move(ia));
     }
     for (auto& ia : held) {
-        ia.target.iface->waitAxisStop(ia.target.axisIndex, 60000);
+        waitAxisStop(ia.target, 60000);
     }
     return true;
 }
