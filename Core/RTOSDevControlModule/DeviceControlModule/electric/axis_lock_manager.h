@@ -7,8 +7,9 @@
 //   2) 将来多连接/多任务并发时直接生效。
 
 #include <map>
-#include <mutex>
 #include <string>
+
+#include "CommonModule/os/os_mutex.h"
 
 namespace RTOSDevControlModule {
 namespace electric {
@@ -17,7 +18,7 @@ class AxisLockManager {
 public:
     // 尝试对 "cardGuid:axisIndex" 加锁。返回 true 表示拿到锁。
     bool lock(const std::string& cardGuid, int axisIndex) {
-        std::lock_guard<std::mutex> g(mtx_);
+        os::LockGuard g(mtx_);
         const std::string key = makeKey(cardGuid, axisIndex);
         if (locked_.count(key)) return false;
         locked_[key] = true;
@@ -25,12 +26,12 @@ public:
     }
 
     void unlock(const std::string& cardGuid, int axisIndex) {
-        std::lock_guard<std::mutex> g(mtx_);
+        os::LockGuard g(mtx_);
         locked_.erase(makeKey(cardGuid, axisIndex));
     }
 
     bool isLocked(const std::string& cardGuid, int axisIndex) const {
-        std::lock_guard<std::mutex> g(mtx_);
+        os::LockGuard g(mtx_);
         return locked_.find(makeKey(cardGuid, axisIndex)) != locked_.end();
     }
 
@@ -56,7 +57,7 @@ public:
 
 private:
     static std::string makeKey(const std::string& cardGuid, int axisIndex);
-    mutable std::mutex mtx_;
+    mutable os::Mutex mtx_;
     std::map<std::string, bool> locked_;
 };
 

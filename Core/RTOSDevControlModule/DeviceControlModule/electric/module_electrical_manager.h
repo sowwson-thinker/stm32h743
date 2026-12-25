@@ -20,10 +20,10 @@
 
 #include <map>
 #include <memory>
-#include <mutex>
 #include <string>
 #include <vector>
 
+#include "CommonModule/os/os_mutex.h"
 #include "DeviceControlModule/electric/dev_control_callback.h"
 #include "DeviceControlModule/electric/driver_objects.h"
 #include "DeviceControlModule/factory/driver_factories.h"
@@ -70,7 +70,7 @@ public:
     /// 整包配置初始化：清空后按配置创建全部驱动。返回成功创建的运控卡数；
     /// 单张卡失败不中断整体（与 C# 一致），错误写入 errMsg。
     int build(const ModuleElectricalCfg& cfg, std::string& errMsg) {
-        std::lock_guard<std::mutex> lk(mutex_);
+        os::LockGuard lk(mutex_);
         cards_.clear();
         devices_.clear();
         visions_.clear();
@@ -92,7 +92,7 @@ public:
     bool addCard(const MotionCardCfg& cc, std::string& errMsg) {
         bool ok;
         {
-            std::lock_guard<std::mutex> lk(mutex_);
+            os::LockGuard lk(mutex_);
             ok = addCardLocked(cc, errMsg);
         }
         if (ok) {
@@ -104,7 +104,7 @@ public:
     bool addDevice(const DeviceCfg& dc, std::string& errMsg) {
         bool ok;
         {
-            std::lock_guard<std::mutex> lk(mutex_);
+            os::LockGuard lk(mutex_);
             ok = addDeviceLocked(dc, errMsg);
         }
         if (ok) {
@@ -116,7 +116,7 @@ public:
     bool addVision(const VisionCfg& vc, std::string& errMsg) {
         bool ok;
         {
-            std::lock_guard<std::mutex> lk(mutex_);
+            os::LockGuard lk(mutex_);
             ok = addVisionLocked(vc, errMsg);
         }
         if (ok) {
@@ -128,17 +128,17 @@ public:
 
     // ---- 运控卡 / 轴查询 ----
     MotionCardDriver* tryGetCard(const std::string& cardGuid) const {
-        std::lock_guard<std::mutex> lk(mutex_);
+        os::LockGuard lk(mutex_);
         auto it = cardByGuid_.find(cardGuid);
         return it == cardByGuid_.end() ? nullptr : it->second.get();
     }
     std::size_t cardCount() const {
-        std::lock_guard<std::mutex> lk(mutex_);
+        os::LockGuard lk(mutex_);
         return cards_.size();
     }
     /// 快照式取卡 GUID 列表（供执行器重建逻辑轴绑定表）
     std::vector<MotionCardDriver*> snapshotCards() const {
-        std::lock_guard<std::mutex> lk(mutex_);
+        os::LockGuard lk(mutex_);
         std::vector<MotionCardDriver*> out;
         out.reserve(cards_.size());
         for (const auto& c : cards_) out.push_back(c.get());
@@ -169,7 +169,7 @@ public:
 
     // ---- 设备 / IO 查询 ----
     DeviceDriver* tryGetDevice(const std::string& deviceGuid) const {
-        std::lock_guard<std::mutex> lk(mutex_);
+        os::LockGuard lk(mutex_);
         auto it = deviceByGuid_.find(deviceGuid);
         return it == deviceByGuid_.end() ? nullptr : it->second.get();
     }
@@ -177,7 +177,7 @@ public:
     /// 跨设备按 IO GUID 查找通道，命中时回填设备 GUID
     bool tryGetIoChannel(const std::string& ioGuid,
                          std::string& deviceGuid, hal::IoChannelInfo& ch) const {
-        std::lock_guard<std::mutex> lk(mutex_);
+        os::LockGuard lk(mutex_);
         for (const auto& dev : devices_) {
             if (dev->resolveIo(ioGuid, ch)) {
                 deviceGuid = dev->guid();
@@ -187,23 +187,23 @@ public:
         return false;
     }
     std::size_t deviceCount() const {
-        std::lock_guard<std::mutex> lk(mutex_);
+        os::LockGuard lk(mutex_);
         return devices_.size();
     }
 
     // ---- 视觉查询 ----
     VisionDriver* tryGetVision(const std::string& visionGuid) const {
-        std::lock_guard<std::mutex> lk(mutex_);
+        os::LockGuard lk(mutex_);
         auto it = visionByGuid_.find(visionGuid);
         return it == visionByGuid_.end() ? nullptr : it->second.get();
     }
     std::size_t visionCount() const {
-        std::lock_guard<std::mutex> lk(mutex_);
+        os::LockGuard lk(mutex_);
         return visions_.size();
     }
     /// 快照式取视觉指针列表
     std::vector<VisionDriver*> snapshotVisions() const {
-        std::lock_guard<std::mutex> lk(mutex_);
+        os::LockGuard lk(mutex_);
         std::vector<VisionDriver*> out;
         out.reserve(visions_.size());
         for (const auto& v : visions_) out.push_back(v.get());
@@ -264,7 +264,7 @@ private:
     std::map<std::string, std::shared_ptr<VisionDriver>> visionByGuid_;
 
     DevControlCallbackHub callbacks_;
-    mutable std::mutex mutex_;
+    mutable os::Mutex mutex_;
 };
 
 }  // namespace electric

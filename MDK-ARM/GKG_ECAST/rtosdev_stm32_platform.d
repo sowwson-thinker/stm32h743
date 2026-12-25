@@ -70,18 +70,29 @@ gkg_ecast/rtosdev_stm32_platform.o: \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\optional \
   ..\Core\RTOSDevControlModule\DeviceControlModule\core\idev_control_cmd.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\module_electrical_manager.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\mutex \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__mutex_base \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\chrono \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\ctime \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\time.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\ratio \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\system_error \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__errc \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cerrno \
-  ..\Middlewares\Third_Party\LwIP\src\include\lwip\errno.h \
-  ..\Middlewares\Third_Party\LwIP\src\include\lwip\opt.h \
-  ..\LWIP\Target\lwipopts.h ..\Core\Inc\main.h \
+  ..\Core\RTOSDevControlModule\CommonModule\os\os_mutex.h \
+  ..\Drivers\CMSIS\RTOS2\Include\cmsis_os2.h \
+  ..\Core\RTOSDevControlModule\DeviceControlModule\electric\dev_control_callback.h \
+  ..\Core\RTOSDevControlModule\DeviceControlModule\electric\driver_objects.h \
+  ..\Core\RTOSDevControlModule\MotionCardModule\interface\hardware_interface.h \
+  ..\Core\RTOSDevControlModule\DeviceControlModule\factory\driver_factories.h \
+  ..\Core\RTOSDevControlModule\CommonModule\param\param_list.h \
+  ..\Core\RTOSDevControlModule\CommonModule\json\mini_json.h \
+  ..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_context.h \
+  ..\Core\RTOSDevControlModule\DeviceControlModule\electric\axis_lock_manager.h \
+  ..\Core\RTOSDevControlModule\MotionCardModule\interface\hardware_platform.h \
+  ..\Core\RTOSDevControlModule\DeviceControlModule\config\project_assembly.h \
+  ..\Core\RTOSDevControlModule\DeviceControlModule\config\project_parts.hpp \
+  ..\Core\RTOSDevControlModule\DeviceControlModule\config\project_wiring.hpp \
+  ..\Core\RTOSDevControlModule\MotionCardModule\bus\bus_factory.h \
+  ..\Core\RTOSDevControlModule\MotionCardModule\bus\bus_transport.h \
+  ..\Core\RTOSDevControlModule\MotionCardModule\cia402\cia402_motion_card.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cmath \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\math.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\math.h \
+  ..\Core\RTOSDevControlModule\CommonModule\os\os_time.h \
+  ..\Core\RTOSDevControlModule\MotionCardModule\cia402\cia402_pdo_model.h \
+  ..\Core\App\motor_h743.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h \
   ..\Core\Inc\stm32h7xx_hal_conf.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc.h \
@@ -96,8 +107,6 @@ gkg_ecast/rtosdev_stm32_platform.o: \
   ..\Drivers\CMSIS\Include\cachel1_armv7.h \
   ..\Drivers\CMSIS\Device\ST\STM32H7xx\Include\system_stm32h7xx.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\Legacy\stm32_hal_legacy.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\math.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\math.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc_ex.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_gpio.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_gpio_ex.h \
@@ -124,33 +133,6 @@ gkg_ecast/rtosdev_stm32_platform.o: \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_tim_ex.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart_ex.h \
-  ..\Middlewares\Third_Party\LwIP\src\include\lwip\debug.h \
-  ..\Middlewares\Third_Party\LwIP\src\include\lwip\arch.h \
-  ..\Middlewares\Third_Party\LwIP\system\arch\cc.h \
-  ..\Middlewares\Third_Party\LwIP\system\arch\cpu.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\inttypes.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\inttypes.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__threading_support \
-  ..\Core\RTOSDevControlModule\DeviceControlModule\electric\dev_control_callback.h \
-  ..\Core\RTOSDevControlModule\DeviceControlModule\electric\driver_objects.h \
-  ..\Core\RTOSDevControlModule\MotionCardModule\interface\hardware_interface.h \
-  ..\Core\RTOSDevControlModule\DeviceControlModule\factory\driver_factories.h \
-  ..\Core\RTOSDevControlModule\CommonModule\param\param_list.h \
-  ..\Core\RTOSDevControlModule\CommonModule\json\mini_json.h \
-  ..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_context.h \
-  ..\Core\RTOSDevControlModule\DeviceControlModule\electric\axis_lock_manager.h \
-  ..\Core\RTOSDevControlModule\MotionCardModule\interface\hardware_platform.h \
-  ..\Core\RTOSDevControlModule\DeviceControlModule\config\project_assembly.h \
-  ..\Core\RTOSDevControlModule\DeviceControlModule\config\project_parts.hpp \
-  ..\Core\RTOSDevControlModule\DeviceControlModule\config\project_wiring.hpp \
-  ..\Core\RTOSDevControlModule\MotionCardModule\bus\bus_factory.h \
-  ..\Core\RTOSDevControlModule\MotionCardModule\bus\bus_transport.h \
-  ..\Core\RTOSDevControlModule\MotionCardModule\cia402\cia402_motion_card.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cmath \
-  ..\Core\RTOSDevControlModule\CommonModule\os\os_time.h \
-  ..\Drivers\CMSIS\RTOS2\Include\cmsis_os2.h \
-  ..\Core\RTOSDevControlModule\MotionCardModule\cia402\cia402_pdo_model.h \
-  ..\Core\App\motor_h743.h ..\Core\Inc\app_io.h \
-  ..\Core\App\adc_pressure.h \
+  ..\Core\Inc\app_io.h ..\Core\App\adc_pressure.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdbool.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdbool.h

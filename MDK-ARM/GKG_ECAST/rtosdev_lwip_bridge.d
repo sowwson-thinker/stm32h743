@@ -147,21 +147,11 @@ gkg_ecast/rtosdev_lwip_bridge.o: \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\optional \
   ..\Core\RTOSDevControlModule\DeviceControlModule\core\idev_control_cmd.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\module_electrical_manager.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\mutex \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__mutex_base \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\chrono \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\ctime \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\time.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\ratio \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\climits \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\system_error \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__errc \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cerrno \
-  ..\Middlewares\Third_Party\LwIP\src\include\lwip\errno.h \
-  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__threading_support \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\vector \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__bit_reference \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\climits \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__split_buffer \
+  ..\Core\RTOSDevControlModule\CommonModule\os\os_mutex.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\dev_control_callback.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\driver_objects.h \
   ..\Core\RTOSDevControlModule\MotionCardModule\interface\hardware_interface.h \
@@ -174,5 +164,11 @@ gkg_ecast/rtosdev_lwip_bridge.o: \
   ..\Core\RTOSDevControlModule\NetworkModule\object\comm_object.h \
   ..\Core\RTOSDevControlModule\NetworkModule\protocol\comm_protocol.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\atomic \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__threading_support \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\chrono \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\ctime \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\time.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\ratio \
+  ..\Middlewares\Third_Party\LwIP\src\include\lwip\errno.h \
   ..\Core\RTOSDevControlModule\NetworkModule\frame\frame_codec.h \
   ..\Core\RTOSDevControlModule\NetworkModule\scheduler\command_channel.h
