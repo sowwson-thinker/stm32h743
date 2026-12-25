@@ -9,8 +9,11 @@
 // 本控制板未挂载 RFID 读头时，命令仍注册进插件表（保证指令集完整、上位机能得到
 // 明确应答），执行时返回"未配置RFID读头"；真机接入串口读头后，在此把调用转发给
 // 对应串口设备驱动即可，命令 ID 与参数结构保持不变。
+//
+// 本轮改造：参数与响应改用 G5 强类型对象，命令体不再读 JSON 键。
 // ============================================================================
 
+#include <cstdint>
 #include <memory>
 #include <string>
 
@@ -32,51 +35,66 @@ bool rfidAvailable(DevControlContext&) {
 class CmdConnectRFID : public IDevControlCmd {
 public:
     std::string cmdId() const override { return DevControlCmdIDs::ConnectRFID; }
-    void execute(DevControlContext& ctx, const gf::ParamValueList& p,
-                 gf::ParamValueList& resp) override {
-        int addr = 0;
-        p.tryGetInt("DeviceAddress", addr);
+
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {
+        const auto& p = static_cast<const ConnectRFID_Param&>(param);
+        auto resp = std::make_unique<ConnectRFID_Response>();
+
         if (!rfidAvailable(ctx)) {
-            // 对应 ConnectRFID_Response.Success=false + ErrorMessage
-            resp.setError("未配置RFID读头，无法连接，设备地址:" + std::to_string(addr));
-            return;
+            // 对应 ConnectRFID_Response：读头未配置，明确告知而非静默成功
+            resp->setError("未配置RFID读头，无法连接，设备地址:" +
+                           std::to_string(p.deviceAddress));
+            return resp;
         }
-        resp.setOK();
-        resp.set("Success", "true");
+        resp->setOK();
+        return resp;
     }
 };
 
 class CmdReadRFID : public IDevControlCmd {
 public:
     std::string cmdId() const override { return DevControlCmdIDs::ReadRFID; }
-    void execute(DevControlContext& ctx, const gf::ParamValueList& p,
-                 gf::ParamValueList& resp) override {
-        int addr = 0, count = 0;
-        p.tryGetInt("DeviceAddress", addr);
-        p.tryGetInt("RegisterCount", count);
-        if (count <= 0) { resp.setError("RegisterCount必须大于0"); return; }
-        if (!rfidAvailable(ctx)) {
-            resp.setError("未配置RFID读头，无法读取，设备地址:" + std::to_string(addr));
-            return;
+
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {
+        const auto& p = static_cast<const ReadRFID_Param&>(param);
+        auto resp = std::make_unique<ReadRFID_Response>();
+
+        if (p.registerCount <= 0) {
+            resp->setError("RegisterCount必须大于0");
+            return resp;
         }
-        resp.setOK();
+        if (!rfidAvailable(ctx)) {
+            resp->setError("未配置RFID读头，无法读取，设备地址:" +
+                           std::to_string(p.deviceAddress));
+            return resp;
+        }
+        resp->setOK();
+        return resp;
     }
 };
 
 class CmdWriteRFID : public IDevControlCmd {
 public:
     std::string cmdId() const override { return DevControlCmdIDs::WriteRFID; }
-    void execute(DevControlContext& ctx, const gf::ParamValueList& p,
-                 gf::ParamValueList& resp) override {
-        int addr = 0, count = 0;
-        p.tryGetInt("DeviceAddress", addr);
-        p.tryGetInt("RegisterCount", count);
-        if (count <= 0) { resp.setError("RegisterCount必须大于0"); return; }
-        if (!rfidAvailable(ctx)) {
-            resp.setError("未配置RFID读头，无法写入，设备地址:" + std::to_string(addr));
-            return;
+
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {
+        const auto& p = static_cast<const WriteRFID_Param&>(param);
+        auto resp = std::make_unique<WriteRFID_Response>();
+
+        if (p.registerCount <= 0) {
+            resp->setError("RegisterCount必须大于0");
+            return resp;
         }
-        resp.setOK();
+        if (!rfidAvailable(ctx)) {
+            resp->setError("未配置RFID读头，无法写入，设备地址:" +
+                           std::to_string(p.deviceAddress));
+            return resp;
+        }
+        resp->setOK();
+        return resp;
     }
 };
 

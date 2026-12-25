@@ -37,7 +37,7 @@ RTOSDevControlModule/              ← 工程根 / 框架源码根（所有代�
     platform/stm32/ 真机板级硬件落点
   CommonModule/                    ← ④ 公共支撑
     json/         自带轻量 JSON
-    param/        键值参数表
+    param/        强类型指令参数/响应 + 参数绑定器（报文 JSON → 强类型 *Param 的唯一转换点；键值参数表仅供报文外壳使用）
     os/           时间抽象、任务优先级集中定义、阻塞消息队列（POSIX / FreeRTOS 条件编译）
   examples/        主机演示 / 自检程序
   test/            纯内存断言测试 + 命令分级测试

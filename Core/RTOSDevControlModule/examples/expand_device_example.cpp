@@ -8,12 +8,16 @@
 //       向模块注册一次该型号的接口实现；随后下发系统配置指令 RegisterDevice，
 //       模块电气管理对象便按配置创建这台设备 —— 设备接入，不改命令层。
 //   (2) 指令扩展：若该设备还需要自己的专用业务指令（如"气缸伸出并等到位"），
-//       写一个 core::IDevControlCmd 实现，把它注册进指令插件管理器即可 ——
-//       无需改动框架任何文件，直接在运行期注册。
+//       写三样东西并显式注册两次：
+//         a) 参数类 CylinderAction_Param（继承 core::DevControlCmdParamBase）；
+//         b) 响应类 CylinderAction_Response（继承 core::DevControlCmdResponseBase）；
+//         c) 指令类 CylinderActionCmd（实现 core::IDevControlCmd）；
+//       然后向 plugins() 注册指令、向 paramBinder() 注册"JSON -> 强类型"绑定函数。
+//       命令体只读强类型字段，不认识 JSON —— 与内建指令完全同构。
 //
 // 本示例全部走模块对外唯一入口 dispatch()，即完整链路：
-//   指令ID + JSON 参数 -> 插件管理 -> 指令对象 -> 执行上下文 ->
-//   设备驱动对象 -> 设备接口实现 -> 共同落点（通道读写）。
+//   指令ID + JSON 参数 -> 参数绑定器（JSON -> 强类型）-> 插件管理 -> 指令对象 ->
+//   执行上下文 -> 设备驱动对象 -> 设备接口实现 -> 共同落点（通道读写）
 // ============================================================================
 
 #include <cstdio>
@@ -25,6 +29,7 @@
 #include "DeviceControlModule/core/dev_control_cmd_executor.h"
 #include "DeviceControlModule/core/dev_control_cmd_ids.h"
 #include "DeviceControlModule/core/idev_control_cmd.h"
+#include "DeviceControlModule/param/dev_control_param_binder.h"
 #include "DeviceControlModule/electric/dev_control_callback.h"
 #include "CommonModule/json/mini_json.h"
 #include "MotionCardModule/interface/hardware_interface.h"
@@ -86,54 +91,75 @@ private:
 };
 
 // ---------------------------------------------------------------------------
-// 第 2 步（指令扩展）：新设备的专用业务指令 —— core::IDevControlCmd
+// 第 2 步（指令扩展）：新设备的专用业务指令
 //   指令参数：CylinderGuid / Action(Extend|Retract) / TimeoutMs
 //   执行路径：逻辑设备 GUID -> 设备驱动对象 -> 设备接口 -> 共同落点（通道读写）
 // ---------------------------------------------------------------------------
+
+/// 指令参数类，对应 G5 里一条业务指令的 *_Param 派生。
+/// 报文里的 JSON 由下面注册的绑定函数装进来，命令体只读这些字段。
+class CylinderAction_Param : public core::DevControlCmdParamBase {
+public:
+    std::string cylinderGuid;  // 逻辑设备 GUID
+    std::string action;        // Extend / Retract
+    int timeoutMs = 500;       // 等待到位超时
+};
+
+/// 指令响应类，业务字段在 writeFields 里补进 JsResult 内层 JSON。
+class CylinderAction_Response : public core::DevControlCmdResponseBase {
+public:
+    std::string action;      // 实际执行的动作
+    std::string sensorGuid;  // 本次使用到的到位传感器点位
+
+    void writeFields(gf::Json& o) const override {
+        o.set("Action", gf::Json(action));
+        o.set("SensorGuid", gf::Json(sensorGuid));
+    }
+};
+
 class CylinderActionCmd : public core::IDevControlCmd {
 public:
     std::string cmdId() const override { return "CylinderAction"; }
 
-    void execute(core::DevControlContext& ctx, const gf::ParamValueList& p,
-                 gf::ParamValueList& resp) override {
-        std::string guid, action;
-        if (!p.tryGetString("CylinderGuid", guid) || guid.empty()) {
-            resp.setError("缺少参数CylinderGuid"); return;
-        }
-        if (!p.tryGetString("Action", action) || action.empty()) {
-            resp.setError("缺少参数Action"); return;
-        }
+    std::unique_ptr<core::DevControlCmdResponseBase> execute(
+        core::DevControlContext& ctx,
+        const core::DevControlCmdParamBase& param) override {
+        const auto& p = static_cast<const CylinderAction_Param&>(param);
+        auto resp = std::make_unique<CylinderAction_Response>();
+
+        // 必填项缺失在绑定期已写进 bindError，执行层统一拦截；这里只兜业务底线
+        if (p.cylinderGuid.empty()) { resp->setError("缺少参数CylinderGuid"); return resp; }
+        if (p.action.empty()) { resp->setError("缺少参数Action"); return resp; }
 
         // 逻辑设备 GUID -> 设备驱动对象（与运动指令的逻辑轴解析同构）
-        electric::DeviceDriver* dev = ctx.electrical()->tryGetDevice(guid);
-        if (!dev) { resp.setError("设备不存在: " + guid); return; }
+        electric::DeviceDriver* dev = ctx.electrical()->tryGetDevice(p.cylinderGuid);
+        if (!dev) { resp->setError("设备不存在: " + p.cylinderGuid); return resp; }
 
-        bool extend = (action == "Extend");
+        const bool extend = (p.action == "Extend");
         const std::string coilGuid   = extend ? "CYL-EXT" : "CYL-RET";
         const std::string sensorGuid = extend ? "CYL-EXT-SENSOR" : "CYL-RET-SENSOR";
 
         hal::IoChannelInfo coil, sensor;
         if (!dev->resolveIo(coilGuid, coil) || !dev->resolveIo(sensorGuid, sensor)) {
-            resp.setError("设备通道未定义: " + coilGuid); return;
+            resp->setError("设备通道未定义: " + coilGuid); return resp;
         }
-        int timeoutMs = 500;
-        p.tryGetInt("TimeoutMs", timeoutMs);
 
         // 共同落点：设备接口（写电磁阀）
         if (dev->iface()->writeDigital(coil.channel, true) != 0) {
-            resp.setError("电磁阀输出失败: " + coilGuid); return;
+            resp->setError("电磁阀输出失败: " + coilGuid); return resp;
         }
         // 等待到位（真机 osDelay 让出 CPU，主机 sleep）
         bool at = false;
         for (int waited = 0;;) {
             if (dev->iface()->readDigital(sensor.channel, true, at) == 0 && at) break;
-            if (waited >= timeoutMs) { resp.setError("等待到位超时: " + sensorGuid); return; }
+            if (waited >= p.timeoutMs) { resp->setError("等待到位超时: " + sensorGuid); return resp; }
             os::sleepMs(5);
             waited += 5;
         }
-        resp.setOK();
-        resp.set("Action", action);
-        resp.set("SensorGuid", sensorGuid);
+        resp->setOK();
+        resp->action = p.action;
+        resp->sensorGuid = sensorGuid;
+        return resp;
     }
 };
 
@@ -182,7 +208,7 @@ int main() {
     std::string err;
     expect(module->init(err), "模块装配（含一张运控卡）");
 
-    // ---- 3) 新设备专用业务指令注册进插件管理器（不改框架任何文件）----
+    // ---- 3) 新指令注册：插件（执行体）+ 参数绑定器（JSON -> 强类型）成对注册 ----
     const std::size_t before = module->executor()->plugins().count();
     module->executor()->plugins().registerCmd("CylinderAction",
         []() -> std::unique_ptr<core::IDevControlCmd> {
@@ -190,6 +216,22 @@ int main() {
         });
     expect(module->executor()->plugins().count() == before + 1,
            "新指令已注册（插件数+1）");
+
+    module->executor()->paramBinder().reg("CylinderAction",
+        [](const gf::Json& p) -> std::unique_ptr<core::DevControlCmdParamBase> {
+            auto sp = std::make_unique<CylinderAction_Param>();
+            if (p.isObject()) {
+                sp->cylinderGuid = p.getString("CylinderGuid", std::string());
+                sp->action = p.getString("Action", std::string());
+                sp->timeoutMs = static_cast<int>(p.getNumber("TimeoutMs", 500.0));
+            }
+            if (sp->cylinderGuid.empty()) {
+                sp->bindError = "缺少参数CylinderGuid";
+            } else if (sp->action.empty()) {
+                sp->bindError = "缺少参数Action";
+            }
+            return sp;
+        });
 
     // ---- 4) 挂接新设备的事件回调（任意设备可注册，可扩展新接口）----
     DeviceEventRecorder recorder;

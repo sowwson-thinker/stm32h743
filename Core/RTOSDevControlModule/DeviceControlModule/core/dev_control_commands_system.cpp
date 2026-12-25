@@ -26,6 +26,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace RTOSDevControlModule {
 namespace core {
@@ -38,46 +39,52 @@ namespace {
 class CmdRegisterMotionCard : public IDevControlCmd {
 public:
     std::string cmdId() const override { return SystemConfigCmdIDs::RegisterMotionCard; }
-    void execute(DevControlContext& ctx, const gf::ParamValueList& p,
-                 gf::ParamValueList& resp) override {
+
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {
+        const auto& p = static_cast<const RegisterMotionCard_Param&>(param);
+        auto resp = std::make_unique<RegisterMotionCard_Response>();
+
         electric::MotionCardCfg cfg;
-        if (!p.tryGetString("CardGuid", cfg.cardGuid) || cfg.cardGuid.empty()) {
-            resp.setError("缺少参数CardGuid"); return;
-        }
-        p.tryGetString("CardName", cfg.cardName);
-        if (!p.tryGetString("CardType", cfg.cardType) || cfg.cardType.empty()) {
-            resp.setError("缺少参数CardType"); return;
-        }
-        int axisCount = 0;
-        p.tryGetInt("AxisCount", axisCount);
+        cfg.cardGuid = p.cardGuid;
+        cfg.cardName = p.cardName;
+        cfg.cardType = p.cardType;
+
+        const int axisCount = p.axisCount;
+        const int guidCount = static_cast<int>(p.axisGuids.size());
         for (int i = 0; i < axisCount; ++i) {
-            const std::string suffix = std::to_string(i);
-            std::string guid, alias;
-            int index = i;
-            if (!p.tryGetString("AxisGuid" + suffix, guid) || guid.empty()) continue;
-            p.tryGetString("AxisAlias" + suffix, alias);
-            p.tryGetInt("AxisIndex" + suffix, index);
+            // 参数表里的轴号信息按位置对应：AxisGuid{i} / AxisAlias{i} / AxisIndex{i}
+            if (i >= guidCount) break;
+            const std::string& guid = p.axisGuids[static_cast<std::size_t>(i)];
+            if (guid.empty()) continue;
+            const std::string alias =
+                (i < static_cast<int>(p.axisAliases.size()))
+                    ? p.axisAliases[static_cast<std::size_t>(i)] : std::string();
+            const int index = (i < static_cast<int>(p.axisIndexes.size()))
+                    ? p.axisIndexes[static_cast<std::size_t>(i)] : i;
             cfg.axes.push_back(electric::AxisInfo{guid, alias, index});
         }
 
         // 注意：这里不解析任何总线维度。该卡走哪条硬件通信方式、从站号 /
         // 窗口参数 / 脉冲当量，都在装配期由项目配置（项目接线表）决定。
         if (ctx.electrical()->tryGetCard(cfg.cardGuid)) {
-            resp.setError("运控卡已存在: " + cfg.cardGuid); return;
+            resp->setError("运控卡已存在: " + cfg.cardGuid);
+            return resp;
         }
 
         std::string err;
         if (!ctx.electrical()->addCard(cfg, err)) {
-            resp.setError(err.empty()
+            resp->setError(err.empty()
                 ? ("运控卡型号接口未注册或初始化失败: " + cfg.cardType) : err);
-            return;
+            return resp;
         }
 
         ctx.notifyElectricalChanged();  // 刷新逻辑轴绑定表
         ctx.electrical()->callbacks().raise(
             electric::DevControlEventTopic::ConfigChanged,
             "{\"Kind\":\"MotionCard\",\"CardGuid\":\"" + cfg.cardGuid + "\"}");
-        resp.setOK();
+        resp->setOK();
+        return resp;
     }
 };
 
@@ -85,29 +92,32 @@ public:
 class CmdRegisterDevice : public IDevControlCmd {
 public:
     std::string cmdId() const override { return SystemConfigCmdIDs::RegisterDevice; }
-    void execute(DevControlContext& ctx, const gf::ParamValueList& p,
-                 gf::ParamValueList& resp) override {
+
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {
+        const auto& p = static_cast<const RegisterDevice_Param&>(param);
+        auto resp = std::make_unique<RegisterDevice_Response>();
+
         electric::DeviceCfg cfg;
-        if (!p.tryGetString("DeviceGuid", cfg.deviceGuid) || cfg.deviceGuid.empty()) {
-            resp.setError("缺少参数DeviceGuid"); return;
-        }
-        p.tryGetString("DeviceName", cfg.deviceName);
-        if (!p.tryGetString("DeviceType", cfg.deviceType) || cfg.deviceType.empty()) {
-            resp.setError("缺少参数DeviceType"); return;
-        }
+        cfg.deviceGuid = p.deviceGuid;
+        cfg.deviceName = p.deviceName;
+        cfg.deviceType = p.deviceType;
+
         if (ctx.electrical()->tryGetDevice(cfg.deviceGuid)) {
-            resp.setError("设备已存在: " + cfg.deviceGuid); return;
+            resp->setError("设备已存在: " + cfg.deviceGuid);
+            return resp;
         }
         std::string err;
         if (!ctx.electrical()->addDevice(cfg, err)) {
-            resp.setError(err.empty()
+            resp->setError(err.empty()
                 ? ("设备型号接口未注册或初始化失败: " + cfg.deviceType) : err);
-            return;
+            return resp;
         }
         ctx.electrical()->callbacks().raise(
             electric::DevControlEventTopic::ConfigChanged,
             "{\"Kind\":\"Device\",\"DeviceGuid\":\"" + cfg.deviceGuid + "\"}");
-        resp.setOK();
+        resp->setOK();
+        return resp;
     }
 };
 
@@ -115,29 +125,32 @@ public:
 class CmdRegisterVision : public IDevControlCmd {
 public:
     std::string cmdId() const override { return SystemConfigCmdIDs::RegisterVision; }
-    void execute(DevControlContext& ctx, const gf::ParamValueList& p,
-                 gf::ParamValueList& resp) override {
+
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {
+        const auto& p = static_cast<const RegisterVision_Param&>(param);
+        auto resp = std::make_unique<RegisterVision_Response>();
+
         electric::VisionCfg cfg;
-        if (!p.tryGetString("VisionGuid", cfg.visionGuid) || cfg.visionGuid.empty()) {
-            resp.setError("缺少参数VisionGuid"); return;
-        }
-        p.tryGetString("VisionName", cfg.visionName);
-        if (!p.tryGetString("VisionType", cfg.visionType) || cfg.visionType.empty()) {
-            resp.setError("缺少参数VisionType"); return;
-        }
+        cfg.visionGuid = p.visionGuid;
+        cfg.visionName = p.visionName;
+        cfg.visionType = p.visionType;
+
         if (ctx.electrical()->tryGetVision(cfg.visionGuid)) {
-            resp.setError("视觉设备已存在: " + cfg.visionGuid); return;
+            resp->setError("视觉设备已存在: " + cfg.visionGuid);
+            return resp;
         }
         std::string err;
         if (!ctx.electrical()->addVision(cfg, err)) {
-            resp.setError(err.empty()
+            resp->setError(err.empty()
                 ? ("视觉型号接口未注册或初始化失败: " + cfg.visionType) : err);
-            return;
+            return resp;
         }
         ctx.electrical()->callbacks().raise(
             electric::DevControlEventTopic::ConfigChanged,
             "{\"Kind\":\"Vision\",\"VisionGuid\":\"" + cfg.visionGuid + "\"}");
-        resp.setOK();
+        resp->setOK();
+        return resp;
     }
 };
 
@@ -147,13 +160,21 @@ public:
 class CmdQueryElectricalTopology : public IDevControlCmd {
 public:
     std::string cmdId() const override { return SystemConfigCmdIDs::QueryElectricalTopology; }
-    void execute(DevControlContext& ctx, const gf::ParamValueList&,
-                 gf::ParamValueList& resp) override {
+
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext& ctx, const DevControlCmdParamBase&) override {
+        auto resp = std::make_unique<QueryElectricalTopology_Response>();
+
         auto* em = ctx.electrical();
-        resp.add("CardCount", std::to_string(em->cardCount()));
-        resp.add("DeviceCount", std::to_string(em->deviceCount()));
-        resp.add("VisionCount", std::to_string(em->visionCount()));
-        resp.setOK();
+        if (!em) {
+            resp->setError("电气管理对象未就绪");
+            return resp;
+        }
+        resp->cardCount = em->cardCount();
+        resp->deviceCount = em->deviceCount();
+        resp->visionCount = em->visionCount();
+        resp->setOK();
+        return resp;
     }
 };
 

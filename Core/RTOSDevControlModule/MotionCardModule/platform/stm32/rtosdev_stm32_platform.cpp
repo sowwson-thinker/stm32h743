@@ -202,7 +202,9 @@ private:
 
 // 真机直接返回（osDelay 由 CMSIS-RTOS2 提供，包含 main.h 链路已具备）
 void Stm32MotionCard::osDelayMs(uint32_t ms) {
-    extern void HAL_Delay(uint32_t);
+    // HAL_Delay 由 stm32h7xx_hal.h（经文件顶部 motor_h743.h 链路）声明；
+    // 不在函数体内再写 extern 声明，否则 armclang 会报
+    // "-Wundefined-internal: has internal linkage but is not defined"。
     HAL_Delay(ms);
 }
 

@@ -7381,6 +7381,11 @@
               <FileType>8</FileType>
               <FilePath>..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_commands_vision.cpp</FilePath>
             </File>
+            <File>
+              <FileName>dev_control_param_binder.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\Core\RTOSDevControlModule\DeviceControlModule\param\dev_control_param_binder.cpp</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

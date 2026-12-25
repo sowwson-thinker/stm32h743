@@ -36,6 +36,7 @@
 RTOSDevControlModule/DeviceControlModule          ← 设备控制模块（G5 业务指令 + 电气管理 + 三工厂）
     DeviceControlModule/electric/axis_lock_manager.cpp
     DeviceControlModule/factory/driver_factories.cpp
+    DeviceControlModule/param/dev_control_param_binder.cpp
     DeviceControlModule/core/dev_control_cmd_executor.cpp
     DeviceControlModule/core/dev_control_commands_motion.cpp
     DeviceControlModule/core/dev_control_commands_io.cpp
@@ -87,17 +88,22 @@ stm32h743-main/
 
 - 语言标准：`-std=c++17`（AC6 用 `gnu++17`）。
 - 工程已开：`-fno-exceptions -fno-rtti -fno-threadsafe-statics -fno-use-cxa-atexit`，本框架按此约束编写（错误用返回码/响应 errorMsg，不抛异常；不用 RTTI；命令为显式注册，不依赖静态自注册）。
-- 定义目标宏（三选一，本框架只用它区分时间/平台头文件，真机建议显式定义）：`RTOSDEV_TARGET_STM32`。
+- 定义目标宏（真机必须显式定义 `RTOSDEV_TARGET_FREERTOS`，它决定 OS 抽象层走 CMSIS-RTOS2 分支；`RTOSDEV_TARGET_STM32` 只作板级区分、源码不引用）：`RTOSDEV_TARGET_FREERTOS`（可同时保留 `RTOSDEV_TARGET_STM32`）。
 - 已与现有工程的 `FreeRTOS.h`、`task.h`、`lwip/tcp.h` 等头路径兼容，无需额外改动。
 
 **必须关掉 MicroLib**（Options → Target → Use MicroLIB 取消勾选）。MicroLib 不含 C++ 标准库，
 框架用到 `std::map` / `std::string` / `std::vector` 等，开 MicroLib 会在链接期报
 `operator new` / `std::__throw_length_error` 一类符号缺失。生成的 uvprojx 已把 `<useUlib>` 置 0。
 
+**真机不要直接用 `std::mutex` / `std::thread` / 异常语法**（Arm Compiler 6 的 C++ 标准库限制，详见第 6 节）。
+框架的并发保护已统一收敛到 `CommonModule/os/os_mutex.h`：`os::Mutex` + `os::LockGuard` 在真机映射到
+CMSIS-RTOS2（`osMutexNew` / `osMutexAcquire` / `osMutexRelease`），在主机映射到 `std::mutex`，用法与
+`std::lock_guard` 相同。自行新增的模块请沿用 `os::` 抽象，不要直接 `#include <mutex>`。
+
 **项目配置开关**（决定装配期装载哪些硬件形态，与 CMake 选项同名同义）：
 
 ```text
-RTOSDEV_TARGET_STM32                       // 目标平台
+RTOSDEV_TARGET_FREERTOS                    // 目标平台（真机必定义，OS 抽象层据此走 CMSIS-RTOS2）
 PROJECT_PART_ENABLE_BUS_ETHERCAT=1         // 启用 EtherCAT 通信方式
 PROJECT_PART_ENABLE_BUS_PARALLEL=0         // 启用并行总线(FMC)通信方式
 PROJECT_PART_ENABLE_RUNTIME_HW_CONFIG=0    // 是否允许运行期下发硬件配置指令
@@ -234,3 +240,5 @@ IO 输出 / 输入读取：
 - 链接报 `operator new`/`__cxa_pure_virtual` 等缺失：确认工程已正确加入 C++ 运行时支持、源文件按 C++ 编译，且沿用现有 AC6 的 C++ 选项。
 - 连不上端口：确认 `RTOSDEV_TcpStart(9000)` 返回 0、网卡 link up/DHCP 已就绪；raw API 在 tcpip 线程建监听，勿绕过 `tcpip_callback` 直接在本任务 `tcp_new`。
 - 多逻辑轴：在 `RTOSDevControlModule_platform.cpp` 的 `ec.cards[].axes` 增加 `AxisInfo`，并保证逻辑轴 GUID 与上位机/电气配置一致。
+- 报 `use of undeclared identifier 'ENOTSUP'` 或 `no type named 'mutex' in namespace 'std'`：Arm Compiler 6 的 libcxx 里 `<mutex>` 会经 `<system_error>` → `<__errc>` 引用 `ENOTSUP` / `ECANCELED` / `EOWNERDEAD` / `ENOTRECOVERABLE` 这几个 POSIX 扩展错误码，而 MDK 的 armlib `<errno.h>` 只有 C 标准的 `EDOM` / `EILSEQ` / `ERANGE`。框架已把并发保护收敛到 `CommonModule/os/os_mutex.h`（真机走 CMSIS-RTOS2，不再引 `<mutex>`）；自己新增的代码同理不要再引 `<mutex>` / `<thread>` / `<condition_variable>`。另请确认 `FreeRTOSConfig.h` 里 `configUSE_MUTEXES = 1`，否则 CMSIS-RTOS2 的 `osMutexNew` 建不出互斥量。
+- 报 `exception handling disabled`：工程按 `-fno-exceptions` 编译，源码里不能出现 `try` / `catch` / `throw`。`DeviceControlModule/core/dev_control_cmd_executor.cpp` 已用 `__cpp_exceptions` 条件化：启用异常的主机构建保留 try/catch 转错误码，真机走同一套错误码返回路径。

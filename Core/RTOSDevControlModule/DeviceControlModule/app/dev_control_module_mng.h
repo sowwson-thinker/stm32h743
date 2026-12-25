@@ -8,8 +8,15 @@
 //   HardwarePlatform（平台硬件）
 //      -> 三个驱动工厂（运控卡/设备/视觉）
 //          -> ModuleElectricalManager（按电气配置创建全部驱动）
-//              -> DevControlCmdExecutor（命令执行对象，内含插件管理器 + 29 条 G5 业务指令）
-// 启动后向通讯对象暴露唯一的 dispatch() 入口：命令ID + JSON参数 -> JSON结果。
+//              -> DevControlCmdExecutor（命令执行对象，内含插件管理器 + 参数绑定器）
+// 启动后向通讯对象暴露唯一的 dispatch() 入口。
+//
+// 通讯边界约定（本轮改造核心）：
+//   TCP 报文外壳仍是 JSON（Func / CmdID / Param -> Success / ErrCode / JsResult），
+//   dispatch() 收到 Param 后【立即】交给执行器的 DevControlParamBinder 绑定成
+//   G5 强类型 *_Param 对象；往下命令链（插件 -> 指令 -> 卡驱动共同落点）只在
+//   强类型字段上读写，不再出现 JSON 键值表。回包时把强类型响应序列化成
+//   JsResult 内层 JSON，也只在 dispatch() 这一处发生。
 // ============================================================================
 
 #include <memory>
@@ -18,6 +25,7 @@
 #include "DeviceControlModule/core/dev_control_cmd_executor.h"
 #include "DeviceControlModule/electric/module_electrical_manager.h"
 #include "DeviceControlModule/factory/driver_factories.h"
+#include "DeviceControlModule/param/dev_control_cmd_response.h"
 #include "MotionCardModule/interface/hardware_platform.h"
 
 namespace RTOSDevControlModule {
@@ -67,60 +75,29 @@ public:
         return true;
     }
 
-    /// 命令派发入口（供通讯对象调用）：命令ID + JSON 参数 -> JSON 结果字符串。
-    /// 入参 json 为上位机参数对象（已去掉功能标识外壳），返回 JsResult 内层 JSON。
-    ///
-    /// G5 业务指令在 C# 里是强类型嵌套结构（CommandParam 内层、插补轴数组），
-    /// 这里把它们展平为命令统一使用的键值表，键名与 G5 属性逐字一致：
-    ///   * 单轴：Param.CommandParam.{LogicAxis,Speed,Acceleration,TargetPosition,...}
-    ///   * 插补：Param.{AxisGuids[],TargetPosition[],Speed,Acceleration}
-    ///   * IO/RFID/视觉：参数即在 Param 顶层。
+    /// 命令派发入口（供通讯对象调用）：命令ID + JSON 参数 -> JsResult 内层 JSON。
+    /// 这是设备控制模块的通讯边界，本函数内完成两次形态转换：
+    ///   * 进：报文参数 JSON -> G5 强类型 *_Param（DevControlParamBinder）
+    ///   * 出：G5 强类型 *_Response -> JsResult 内层 JSON
+    /// 中间的命令链只在强类型字段上走，不再携带 JSON。
     std::string dispatch(const std::string& cmdId, const gf::Json& paramJson) {
-        gf::Json flat;
-        flattenBusinessParam(paramJson, flat);
-        gf::ParamValueList req(flat);
-        gf::ParamValueList resp;
-        executor_->execDevControlCmd(cmdId, req, resp);
-        return resp.toJsonString();
-    }
-
-    // 把强类型业务参数展平成单一对象（命令层只读这一层）。
-    static void flattenBusinessParam(const gf::Json& in, gf::Json& out) {
-        if (!in.isObject()) { out = in; return; }
-
-        // 1) 顶层标量直接拷贝
-        for (const auto& kv : in.members()) {
-            const gf::Json& v = kv.second;
-            if (v.isObject()) continue;          // CommandParam 等内层对象稍后提升
-            if (v.isArray()) continue;           // 数组按语义展开
-            out.set(kv.first, v);
+        if (!executor_) {
+            return errorResult("设备控制模块尚未初始化");
         }
 
-        // 2) CommandParam / 其它单层内层对象：提升其标量成员到顶层
-        for (const auto& kv : in.members()) {
-            const gf::Json& v = kv.second;
-            if (v.isObject()) {
-                for (const auto& inner : v.members()) {
-                    if (!inner.second.isArray()) out.set(inner.first, inner.second);
-                }
-            }
+        std::unique_ptr<core::DevControlCmdParamBase> param =
+            executor_->bindParam(cmdId, paramJson);
+        if (!param) {
+            // 命令未注册绑定器：上位机参数结构与本模块解析表对不上。
+            return errorResult("未知的设备控制指令参数结构: " + cmdId);
         }
 
-        // 3) 多轴插补：AxisGuids[i] -> Axis{i}，TargetPosition[i] -> Pos{i}
-        const gf::Json* guids = in.find("AxisGuids");
-        if (guids && guids->isArray()) {
-            for (std::size_t i = 0; i < guids->size(); ++i)
-                out.set("Axis" + std::to_string(i), guids->at(i));
+        std::unique_ptr<core::DevControlCmdResponseBase> resp =
+            executor_->execDevControlCmd(cmdId, *param);
+        if (!resp) {
+            return errorResult("设备控制指令执行无结果: " + cmdId);
         }
-        const gf::Json* positions = in.find("TargetPosition");
-        if (positions && positions->isArray()) {
-            for (std::size_t i = 0; i < positions->size(); ++i)
-                out.set("Pos" + std::to_string(i), positions->at(i));
-        }
-        // 单轴/相对移动若把目标位置也放进数组（兼容写法）同样取第 0 个
-        if (!positions || !positions->isArray() || positions->size() == 0) {
-            // no-op
-        }
+        return resp->toJsResultString();
     }
 
     core::DevControlCmdExecutor* executor() { return executor_.get(); }
@@ -162,6 +139,13 @@ public:
     }
 
 private:
+    /// 统一的失败回包：用强类型响应对象承载 Result/errorMsg，只在出口序列化一次。
+    static std::string errorResult(const std::string& msg) {
+        core::DevControlCmdResponseBase resp;
+        resp.setError(msg);
+        return resp.toJsResultString();
+    }
+
     void ensureElectrical() {
         if (!electrical_) electrical_ = std::make_shared<electric::ModuleElectricalManager>();
     }

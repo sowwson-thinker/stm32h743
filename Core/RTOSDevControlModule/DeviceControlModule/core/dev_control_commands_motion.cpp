@@ -9,6 +9,9 @@
 //   4) 卡驱动共同落点 AbsoluteMove/RelativeMove/VelocityMove/AxisHome/AxisStop
 //   5) WaitAxisStop 等待到位（VelocityMove/Stop 除外）
 //   6) finally UnLockAxis
+//
+// 本轮改造：参数/响应都用 G5 强类型对象（经 static_cast 取回本指令的 *_Param），
+// 命令体里不再出现任何 JSON 键名与字符串取值。
 // ============================================================================
 
 #include "DeviceControlModule/core/dev_control_cmd_executor.h"
@@ -18,6 +21,7 @@
 #include <cmath>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace RTOSDevControlModule {
 namespace core {
@@ -27,12 +31,11 @@ namespace {
 // 解析逻辑轴并加锁，失败时回填错误并返回 false。
 // 对应 AxisControlCmdBase.LockAxis：绑定缺失抛异常，锁占用返回失败。
 bool prepareLockedAxis(DevControlContext& ctx,
-                       const gf::ParamValueList& p,
-                       gf::ParamValueList& resp,
+                       const std::string& logicAxis,
+                       DevControlCmdResponseBase& resp,
                        AxisTarget& target,
                        std::unique_ptr<AxisLockGuard>& guard) {
-    std::string logicAxis;
-    if (!p.tryGetString("LogicAxis", logicAxis) || logicAxis.empty()) {
+    if (logicAxis.empty()) {
         resp.setError("缺少参数LogicAxis（逻辑轴GUID）");
         return false;
     }
@@ -63,28 +66,35 @@ public:
     std::string cmdId() const override { return DevControlCmdIDs::SingleAxisAbsoluteMove; }
     bool needCheckCollision() const override { return true; }
     bool blocking() const override { return true; }  // 等待到位，交给命令任务
-    void execute(DevControlContext& ctx, const gf::ParamValueList& p,
-                 gf::ParamValueList& resp) override {
+
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {
+        const auto& p = static_cast<const SingleAxisAbsoluteMove_Param&>(param);
+        auto resp = std::make_unique<SingleAxisAbsoluteMove_Response>();
+
         AxisTarget t;
         std::unique_ptr<AxisLockGuard> guard;
-        if (!prepareLockedAxis(ctx, p, resp, t, guard)) return;
-
-        double position = 0.0, speed = 0.0, acceleration = 0.0;
-        if (!p.tryGetDouble("TargetPosition", position)) {
-            resp.setError("缺少参数TargetPosition"); return;
+        if (!prepareLockedAxis(ctx, p.commandParam.logicAxis, *resp, t, guard)) {
+            return resp;
         }
-        p.tryGetDouble("Speed", speed);
-        p.tryGetDouble("Acceleration", acceleration);
-        double tAcc = accelTimeSeconds(speed, acceleration);
 
+        double tAcc = accelTimeSeconds(p.commandParam.speed, p.commandParam.acceleration);
         // 共同落点：MotionControlCategoryBaseCmdIds.AbsoluteMove
-        int rc = t.iface->absoluteMove(t.axisIndex, position, 0.0, speed,
-                                       tAcc, tAcc, tAcc, tAcc);
-        if (rc != 0) { resp.setError("绝对移动失败，错误码:" + std::to_string(rc)); return; }
+        int rc = t.iface->absoluteMove(t.axisIndex, p.commandParam.targetPosition, 0.0,
+                                       p.commandParam.speed, tAcc, tAcc, tAcc, tAcc);
+        resp->responseResult = rc;
+        if (rc != 0) {
+            resp->setError("绝对移动失败，错误码:" + std::to_string(rc));
+            return resp;
+        }
         // 共同落点：WaitAxisStop(...,60000)
         int wrc = t.iface->waitAxisStop(t.axisIndex, 60000);
-        if (wrc != 0) { resp.setError("等待轴停止超时", "1"); return; }
-        resp.setOK();
+        if (wrc != 0) {
+            resp->setError("等待轴停止超时", 1);
+            return resp;
+        }
+        resp->setOK();
+        return resp;
     }
 };
 
@@ -94,26 +104,33 @@ public:
     std::string cmdId() const override { return DevControlCmdIDs::SingleAxisRelativeMove; }
     bool needCheckCollision() const override { return true; }
     bool blocking() const override { return true; }  // 等待到位，交给命令任务
-    void execute(DevControlContext& ctx, const gf::ParamValueList& p,
-                 gf::ParamValueList& resp) override {
+
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {
+        const auto& p = static_cast<const SingleAxisRelativeMove_Param&>(param);
+        auto resp = std::make_unique<SingleAxisRelativeMove_Response>();
+
         AxisTarget t;
         std::unique_ptr<AxisLockGuard> guard;
-        if (!prepareLockedAxis(ctx, p, resp, t, guard)) return;
-
-        double distance = 0.0, speed = 0.0, acceleration = 0.0;
-        if (!p.tryGetDouble("Distance", distance)) {
-            resp.setError("缺少参数Distance"); return;
+        if (!prepareLockedAxis(ctx, p.commandParam.logicAxis, *resp, t, guard)) {
+            return resp;
         }
-        p.tryGetDouble("Speed", speed);
-        p.tryGetDouble("Acceleration", acceleration);
-        double tAcc = accelTimeSeconds(speed, acceleration);
 
-        int rc = t.iface->relativeMove(t.axisIndex, distance, 0.0, speed,
-                                       tAcc, tAcc, tAcc, tAcc);
-        if (rc != 0) { resp.setError("相对移动失败，错误码:" + std::to_string(rc)); return; }
+        double tAcc = accelTimeSeconds(p.commandParam.speed, p.commandParam.acceleration);
+        int rc = t.iface->relativeMove(t.axisIndex, p.commandParam.distance, 0.0,
+                                       p.commandParam.speed, tAcc, tAcc, tAcc, tAcc);
+        resp->responseResult = rc;
+        if (rc != 0) {
+            resp->setError("相对移动失败，错误码:" + std::to_string(rc));
+            return resp;
+        }
         int wrc = t.iface->waitAxisStop(t.axisIndex, 60000);
-        if (wrc != 0) { resp.setError("等待轴停止超时", "1"); return; }
-        resp.setOK();
+        if (wrc != 0) {
+            resp->setError("等待轴停止超时", 1);
+            return resp;
+        }
+        resp->setOK();
+        return resp;
     }
 };
 
@@ -123,20 +140,31 @@ public:
     std::string cmdId() const override { return DevControlCmdIDs::SingleAxisGoHome; }
     bool needCheckCollision() const override { return true; }
     bool blocking() const override { return true; }  // 等待回零完成，交给命令任务
-    void execute(DevControlContext& ctx, const gf::ParamValueList& p,
-                 gf::ParamValueList& resp) override {
+
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {
+        const auto& p = static_cast<const SingleAxisGoHome_Param&>(param);
+        auto resp = std::make_unique<SingleAxisGoHome_Response>();
+
         AxisTarget t;
         std::unique_ptr<AxisLockGuard> guard;
-        if (!prepareLockedAxis(ctx, p, resp, t, guard)) return;
+        if (!prepareLockedAxis(ctx, p.axisGuid, *resp, t, guard)) {
+            return resp;
+        }
 
-        double speed = 0.0;
-        p.tryGetDouble("Speed", speed);
         int rc = t.iface->home(t.axisIndex);
-        if (rc != 0) { resp.setError("回零失败，错误码:" + std::to_string(rc)); return; }
+        resp->responseResult = rc;
+        if (rc != 0) {
+            resp->setError("回零失败，错误码:" + std::to_string(rc));
+            return resp;
+        }
         int wrc = t.iface->waitAxisStop(t.axisIndex, 60000);
-        if (wrc != 0) { resp.setError("等待回零完成超时", "1"); return; }
-        (void)speed;
-        resp.setOK();
+        if (wrc != 0) {
+            resp->setError("等待回零完成超时", 1);
+            return resp;
+        }
+        resp->setOK();
+        return resp;
     }
 };
 
@@ -144,17 +172,31 @@ public:
 class CmdSingleAxisStop : public IDevControlCmd {
 public:
     std::string cmdId() const override { return DevControlCmdIDs::SingleAxisStop; }
-    void execute(DevControlContext& ctx, const gf::ParamValueList& p,
-                 gf::ParamValueList& resp) override {
+
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {
+        const auto& p = static_cast<const SingleAxisStop_Param&>(param);
+        auto resp = std::make_unique<SingleAxisStop_Response>();
+
         AxisTarget t;
         std::unique_ptr<AxisLockGuard> guard;
-        if (!prepareLockedAxis(ctx, p, resp, t, guard)) return;
+        if (!prepareLockedAxis(ctx, p.commandParam.logicAxis, *resp, t, guard)) {
+            return resp;
+        }
 
-        int emg = 0;
-        p.tryGetInt("Emergency", emg);
-        int rc = t.iface->stopAxis(t.axisIndex, emg ? hal::STOP_EMG : hal::STOP_DECEL);
-        if (rc != 0) { resp.setError("停轴失败，错误码:" + std::to_string(rc)); return; }
-        resp.setOK();
+        // G5 停轴方式 -> 卡驱动停轴方式：
+        //   0 ImmediateStop   -> hal::STOP_EMG（立即停）
+        //   1 DecelerationStop-> hal::STOP_DECEL（减速停）
+        hal::StopType how = (p.commandParam.motionControlAxisStopType == 0)
+                                ? hal::STOP_EMG : hal::STOP_DECEL;
+        int rc = t.iface->stopAxis(t.axisIndex, how);
+        resp->responseResult = rc;
+        if (rc != 0) {
+            resp->setError("停轴失败，错误码:" + std::to_string(rc));
+            return resp;
+        }
+        resp->setOK();
+        return resp;
     }
 };
 
@@ -162,97 +204,106 @@ public:
 class CmdSingleAxisVelocityMove : public IDevControlCmd {
 public:
     std::string cmdId() const override { return DevControlCmdIDs::SingleAxisVelocityMove; }
-    void execute(DevControlContext& ctx, const gf::ParamValueList& p,
-                 gf::ParamValueList& resp) override {
+
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {
+        const auto& p = static_cast<const SingleAxisVelocityMove_Param&>(param);
+        auto resp = std::make_unique<SingleAxisVelocityMove_Response>();
+
         AxisTarget t;
         std::unique_ptr<AxisLockGuard> guard;
-        if (!prepareLockedAxis(ctx, p, resp, t, guard)) return;
-
-        double speed = 0.0;
-        if (!p.tryGetDouble("Speed", speed)) {
-            resp.setError("缺少参数Speed"); return;
+        if (!prepareLockedAxis(ctx, p.commandParam.logicAxis, *resp, t, guard)) {
+            return resp;
         }
-        bool positive = speed >= 0.0;
+
+        bool positive = p.commandParam.speed >= 0.0;
         // 共同落点：VelocityMove（连续运动，不等待停止）
-        int rc = t.iface->jogMove(t.axisIndex, positive, std::fabs(speed));
-        if (rc != 0) { resp.setError("连续运动失败，错误码:" + std::to_string(rc)); return; }
-        resp.setOK();
+        int rc = t.iface->jogMove(t.axisIndex, positive, std::fabs(p.commandParam.speed));
+        resp->responseResult = rc;
+        if (rc != 0) {
+            resp->setError("连续运动失败，错误码:" + std::to_string(rc));
+            return resp;
+        }
+        resp->setOK();
+        return resp;
     }
 };
 
-// 多轴插补：嵌入式脉冲卡逐轴联动的简化实现——按各轴位移等比分配、顺序/并发启动
-// 后统一等待所有参与轴停止。参数 Axes 为逻辑轴GUID数组，Positions 为目标数组。
+// 多轴插补：嵌入式脉冲卡逐轴联动的简化实现——按各轴位移等比分配、顺序启动
+// 后统一等待所有参与轴停止。
 struct InterpAxis {
     AxisTarget target;
     std::unique_ptr<AxisLockGuard> guard;
 };
 
-bool startInterpolation(DevControlContext& ctx, const gf::ParamValueList& p,
-                        gf::ParamValueList& resp, bool circular,
+bool startInterpolation(DevControlContext& ctx,
+                        const std::vector<std::string>& logicAxes,
+                        const std::vector<double>& targets,
+                        double speed,
+                        double acceleration,
+                        DevControlCmdResponseBase& resp,
                         std::vector<InterpAxis>& held) {
-    // 参数经 ParamValueList 平铺时以 "Axes[i]"/"Pos[i]" 承载（见协议适配层）。
-    // 这里读取已展开的 Axis0..AxisN / Pos0..PosN。
-    std::vector<std::string> logicAxes;
-    std::vector<double> targets;
-    for (int i = 0; i < 3; ++i) {
-        std::string key = "Axis" + std::to_string(i);
-        std::string axis;
-        if (p.tryGetString(key, axis) && !axis.empty()) {
-            double pos = 0.0;
-            std::string pk = "Pos" + std::to_string(i);
-            if (!p.tryGetDouble(pk, pos)) {
-                resp.setError("缺少参数" + pk); return false;
-            }
-            logicAxes.push_back(axis);
-            targets.push_back(pos);
-        }
-    }
-    if (logicAxes.size() < 2) {
-        resp.setError("插补至少需要2个逻辑轴(Axis0/Axis1)"); return false;
-    }
-
-    double speed = 0.0, acceleration = 0.0;
-    p.tryGetDouble("Speed", speed);
-    p.tryGetDouble("Acceleration", acceleration);
     double tAcc = accelTimeSeconds(speed, acceleration);
-
-    for (size_t i = 0; i < logicAxes.size(); ++i) {
+    for (std::size_t i = 0; i < logicAxes.size(); ++i) {
         InterpAxis ia;
         if (!ctx.resolveLogicalAxis(logicAxes[i], ia.target) || !ia.target.iface) {
-            resp.setError("逻辑轴无绑定: " + logicAxes[i]); return false;
+            resp.setError("逻辑轴无绑定: " + logicAxes[i]);
+            return false;
         }
         ia.guard = ctx.lockLogicalAxis(logicAxes[i], ia.target);
-        if (!ia.guard) { resp.setError("轴已被占用: " + logicAxes[i]); return false; }
-        // 圆弧仅参与轴数/路径语义不同，本板无硬件插补器时统一按绝对点位联动。
-        int rc = ia.target.iface->absoluteMove(ia.target.axisIndex, targets[i],
-                                               0.0, speed, tAcc, tAcc, tAcc, tAcc);
-        if (rc != 0) { resp.setError("插补启动失败，错误码:" + std::to_string(rc)); return false; }
+        if (!ia.guard) {
+            resp.setError("轴已被占用: " + logicAxes[i]);
+            return false;
+        }
+        // 圆弧与直线在本板都按"绝对点位联动"落点（无硬件插补器）。
+        int rc = ia.target.iface->absoluteMove(ia.target.axisIndex, targets[i], 0.0,
+                                               speed, tAcc, tAcc, tAcc, tAcc);
+        if (rc != 0) {
+            resp.setError("插补启动失败，错误码:" + std::to_string(rc));
+            return false;
+        }
         held.push_back(std::move(ia));
     }
-    (void)circular;
     for (auto& ia : held) {
         ia.target.iface->waitAxisStop(ia.target.axisIndex, 60000);
     }
     return true;
 }
 
-#define DEFINE_INTERP_CMD(CLASS, ID, CIRC)                                                \
-class CLASS : public IDevControlCmd {                                                     \
-public:                                                                                   \
-    std::string cmdId() const override { return ID; }                                     \
-    bool needCheckCollision() const override { return true; }                             \
-    bool blocking() const override { return true; }  /* 统一等待所有参与轴停止 */          \
-    void execute(DevControlContext& ctx, const gf::ParamValueList& p,                     \
-                 gf::ParamValueList& resp) override {                                     \
-        std::vector<InterpAxis> held;                                                     \
-        if (startInterpolation(ctx, p, resp, CIRC, held)) resp.setOK();                   \
-    }                                                                                     \
+#define DEFINE_INTERP_CMD(CLASS, PARAMCLASS, ID, RESPCLASS)                        \
+class CLASS : public IDevControlCmd {                                              \
+public:                                                                            \
+    std::string cmdId() const override { return ID; }                              \
+    bool needCheckCollision() const override { return true; }                      \
+    bool blocking() const override { return true; }  /* 统一等待参与轴停止 */       \
+    std::unique_ptr<DevControlCmdResponseBase> execute(                            \
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {    \
+        const auto& p = static_cast<const PARAMCLASS&>(param);                     \
+        auto resp = std::make_unique<RESPCLASS>();                                 \
+        std::vector<InterpAxis> held;                                              \
+        if (!startInterpolation(ctx, p.commandParam.axisGuids,                     \
+                                p.commandParam.targetPosition,                     \
+                                p.commandParam.speed, p.commandParam.acceleration, \
+                                *resp, held)) {                                    \
+            return resp;                                                           \
+        }                                                                          \
+        resp->setOK();                                                             \
+        return resp;                                                               \
+    }                                                                              \
 }
 
-DEFINE_INTERP_CMD(CmdTwoAxisLinear, DevControlCmdIDs::TwoAxisLinearInterpolation, false);
-DEFINE_INTERP_CMD(CmdTwoAxisCircular, DevControlCmdIDs::TwoAxisCircularInterpolation, true);
-DEFINE_INTERP_CMD(CmdThreeAxisLinear, DevControlCmdIDs::ThreeAxisLinearInterpolation, false);
-DEFINE_INTERP_CMD(CmdThreeAxisCircular, DevControlCmdIDs::ThreeAxisCircularInterpolation, true);
+DEFINE_INTERP_CMD(CmdTwoAxisLinear, TwoAxisLinearInterpolation_Param,
+                  DevControlCmdIDs::TwoAxisLinearInterpolation,
+                  TwoAxisLinearInterpolation_Response);
+DEFINE_INTERP_CMD(CmdTwoAxisCircular, TwoAxisCircularInterpolation_Param,
+                  DevControlCmdIDs::TwoAxisCircularInterpolation,
+                  TwoAxisCircularInterpolation_Response);
+DEFINE_INTERP_CMD(CmdThreeAxisLinear, ThreeAxisLinearInterpolation_Param,
+                  DevControlCmdIDs::ThreeAxisLinearInterpolation,
+                  ThreeAxisLinearInterpolation_Response);
+DEFINE_INTERP_CMD(CmdThreeAxisCircular, ThreeAxisCircularInterpolation_Param,
+                  DevControlCmdIDs::ThreeAxisCircularInterpolation,
+                  ThreeAxisCircularInterpolation_Response);
 
 #undef DEFINE_INTERP_CMD
 
@@ -263,11 +314,13 @@ public:
         return DevControlCategoryACmdIDs::ContinuousInterpolationMotion;
     }
     const char* motionCategory() const override { return "A"; }
-    void execute(DevControlContext&, const gf::ParamValueList&,
-                 gf::ParamValueList& resp) override {
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext&, const DevControlCmdParamBase&) override {
+        auto resp = std::make_unique<ContinuousInterpolationMotion_Response>();
         // 需要 CategoryA 硬件插补缓存（GMC 等）。本板基础卡无轨迹缓存能力，
         // 明确返回不支持，避免上层误以为已连续加工。
-        resp.setError("当前运控卡不支持连续插补(CategoryA)");
+        resp->setError("当前运控卡不支持连续插补(CategoryA)");
+        return resp;
     }
 };
 
@@ -276,9 +329,11 @@ class CmdPositionComparison2D : public IDevControlCmd {
 public:
     std::string cmdId() const override { return DevControlCategoryACmdIDs::PositionComparison2D; }
     const char* motionCategory() const override { return "A"; }
-    void execute(DevControlContext&, const gf::ParamValueList&,
-                 gf::ParamValueList& resp) override {
-        resp.setError("当前运控卡不支持2D位置比较(CategoryA)");
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext&, const DevControlCmdParamBase&) override {
+        auto resp = std::make_unique<PositionComparison2D_Response>();
+        resp->setError("当前运控卡不支持2D位置比较(CategoryA)");
+        return resp;
     }
 };
 
@@ -289,20 +344,25 @@ public:
         return DevControlCategoryACmdIDs::ManualPositionComparison;
     }
     const char* motionCategory() const override { return "A"; }
-    void execute(DevControlContext&, const gf::ParamValueList&,
-                 gf::ParamValueList& resp) override {
-        resp.setError("当前运控卡不支持手动位置比较(CategoryA)");
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext&, const DevControlCmdParamBase&) override {
+        auto resp = std::make_unique<ManualPositionComparison_Response>();
+        resp->setError("当前运控卡不支持手动位置比较(CategoryA)");
+        return resp;
     }
 };
+
 class CmdStopManualPositionComparison : public IDevControlCmd {
 public:
     std::string cmdId() const override {
         return DevControlCategoryACmdIDs::StopManualPositionComparison;
     }
     const char* motionCategory() const override { return "A"; }
-    void execute(DevControlContext&, const gf::ParamValueList&,
-                 gf::ParamValueList& resp) override {
-        resp.setOK();  // 停止操作幂等：无比较任务时也返回成功
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext&, const DevControlCmdParamBase&) override {
+        auto resp = std::make_unique<StopPositionComparison_Response>();
+        resp->setOK();  // 停止操作幂等：无比较任务时也返回成功
+        return resp;
     }
 };
 

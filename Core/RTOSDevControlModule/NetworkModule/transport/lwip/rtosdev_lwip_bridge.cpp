@@ -17,6 +17,7 @@
 #include "lwip/api.h"
 #include "lwip/tcp.h"
 #include "lwip/pbuf.h"
+#include "lwip/tcpip.h"  // tcpip_callback / tcpip_callback_fn（NO_SYS=0 时声明）
 
 #include "CommonModule/os/os_message_queue.h"
 #include "CommonModule/os/os_priority.h"
@@ -25,7 +26,9 @@
 #include "NetworkModule/scheduler/command_channel.h"
 
 // 由平台装配文件（rtosdev_stm32_platform.cpp）实现：返回已 init 的模块单例。
-RTOSDevControlModule::app::DevControlModuleMng* RtosDevPlatform_GetModule(void);
+// 必须与定义同用 C 链接：定义处写的是 extern "C"，此处漏写会按 C++ 名字改编
+// （_Z25RtosDevPlatform_GetModulev），链接期报 L6218E Undefined symbol。
+extern "C" RTOSDevControlModule::app::DevControlModuleMng* RtosDevPlatform_GetModule(void);
 
 namespace {
 

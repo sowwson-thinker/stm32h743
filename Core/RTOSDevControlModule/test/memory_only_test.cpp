@@ -17,6 +17,7 @@
 #include "NetworkModule/frame/frame_codec.h"
 #include "CommonModule/json/mini_json.h"
 #include "DeviceControlModule/electric/dev_control_callback.h"
+#include "DeviceControlModule/param/dev_control_cmd_param.h"
 #include "MotionCardModule/cia402/cia402_motion_card.h"
 #include "DeviceControlModule/core/dev_control_cmd_ids.h"
 #include "DeviceControlModule/config/project_parts.hpp"

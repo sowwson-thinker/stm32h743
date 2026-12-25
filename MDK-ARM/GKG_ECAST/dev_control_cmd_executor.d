@@ -62,20 +62,22 @@ gkg_ecast/dev_control_cmd_executor.o: \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__node_handle \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\optional \
   ..\Core\RTOSDevControlModule\DeviceControlModule\core\idev_control_cmd.h \
-  ..\Core\RTOSDevControlModule\DeviceControlModule\electric\module_electrical_manager.h \
+  ..\Core\RTOSDevControlModule\DeviceControlModule\param\dev_control_cmd_param.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\vector \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__bit_reference \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\climits \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\limits.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\limits.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__split_buffer \
+  ..\Core\RTOSDevControlModule\DeviceControlModule\param\dev_control_cmd_response.h \
+  ..\Core\RTOSDevControlModule\CommonModule\json\mini_json.h \
+  ..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_context.h \
+  ..\Core\RTOSDevControlModule\DeviceControlModule\electric\axis_lock_manager.h \
   ..\Core\RTOSDevControlModule\CommonModule\os\os_mutex.h \
   ..\Drivers\CMSIS\RTOS2\Include\cmsis_os2.h \
+  ..\Core\RTOSDevControlModule\DeviceControlModule\electric\module_electrical_manager.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\dev_control_callback.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\electric\driver_objects.h \
   ..\Core\RTOSDevControlModule\MotionCardModule\interface\hardware_interface.h \
   ..\Core\RTOSDevControlModule\DeviceControlModule\factory\driver_factories.h \
-  ..\Core\RTOSDevControlModule\CommonModule\param\param_list.h \
-  ..\Core\RTOSDevControlModule\CommonModule\json\mini_json.h \
-  ..\Core\RTOSDevControlModule\DeviceControlModule\core\dev_control_context.h \
-  ..\Core\RTOSDevControlModule\DeviceControlModule\electric\axis_lock_manager.h
+  ..\Core\RTOSDevControlModule\DeviceControlModule\param\dev_control_param_binder.h

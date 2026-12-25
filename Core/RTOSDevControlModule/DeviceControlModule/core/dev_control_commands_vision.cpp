@@ -7,6 +7,9 @@
 // getVisionDriverByParam 选择视觉驱动；这里经模块电气管理解析到视觉驱动对象。
 // 本控制板通常不接相机（架构图视觉为独立工厂分支），未配置视觉设备时返回明确
 // 错误，配置了仿真视觉时返回 analyze() 的占位结果，命令链路仍可完整验证。
+//
+// 本轮改造：参数与响应改用 G5 强类型对象（VisionParamBase.visionID +
+// VisionCommandParam.modelName），命令体不再读 JSON 键。
 // ============================================================================
 
 #include <memory>
@@ -23,10 +26,9 @@ namespace {
 
 // 取视觉参数里的 VisionID；未显式给定时使用主视觉设备（第一张）。
 electric::VisionDriver* pickVision(DevControlContext& ctx,
-                                   const gf::ParamValueList& p,
-                                   gf::ParamValueList& resp) {
-    std::string visionId;
-    if (p.tryGetString("VisionID", visionId) && !visionId.empty()) {
+                                   const std::string& visionId,
+                                   DevControlCmdResponseBase& resp) {
+    if (!visionId.empty()) {
         electric::VisionDriver* v = ctx.resolveVision(visionId);
         if (!v) resp.setError("视觉设备不存在: " + visionId);
         return v;
@@ -40,84 +42,150 @@ electric::VisionDriver* pickVision(DevControlContext& ctx,
     return all.front();
 }
 
-// 触发一次分析并把通用结果回填（OffsetX/OffsetY/Angle）
-bool runAnalyze(electric::VisionDriver* v, const gf::ParamValueList& p,
-                gf::ParamValueList& resp) {
-    std::string model;
-    p.tryGetString("ModelName", model);
-    hal::VisionResult r;
-    int rc = v->iface()->analyze(model, r);
-    if (rc != 0 || !r.ok) {
-        resp.setError(r.message.empty() ? "视觉分析未就绪或执行失败" : r.message);
+// 触发一次分析；失败时把驱动返回的说明写进响应。
+bool runAnalyze(electric::VisionDriver* v,
+                const std::string& model,
+                DevControlCmdResponseBase& resp,
+                hal::VisionResult& out) {
+    int rc = v->iface()->analyze(model, out);
+    if (rc != 0 || !out.ok) {
+        resp.setError(out.message.empty() ? "视觉分析未就绪或执行失败" : out.message);
         return false;
     }
-    resp.setOK();
-    resp.set("OffsetX", std::to_string(r.offsetX));
-    resp.set("OffsetY", std::to_string(r.offsetY));
-    resp.set("Angle", std::to_string(r.angle));
     return true;
 }
 
-// 有结果产出的视觉命令
-#define VISION_ANALYZE_CMD(CLASS, ID)                                             \
+// 有补偿结果产出的视觉命令（OffsetX/OffsetY/Angle 回填到对应响应类）
+#define VISION_RESULT_CMD(CLASS, PARAMCLASS, ID, RESPCLASS)                      \
 class CLASS : public IDevControlCmd {                                            \
 public:                                                                          \
     std::string cmdId() const override { return ID; }                            \
-    void execute(DevControlContext& ctx, const gf::ParamValueList& p,            \
-                 gf::ParamValueList& resp) override {                            \
-        electric::VisionDriver* v = pickVision(ctx, p, resp);                   \
-        if (v) runAnalyze(v, p, resp);                                          \
+    std::unique_ptr<DevControlCmdResponseBase> execute(                          \
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {  \
+        const auto& p = static_cast<const PARAMCLASS&>(param);                   \
+        auto resp = std::make_unique<RESPCLASS>();                               \
+        electric::VisionDriver* v = pickVision(ctx, p.visionID, *resp);          \
+        if (!v) return resp;                                                     \
+        hal::VisionResult r;                                                     \
+        if (!runAnalyze(v, p.commandParam.modelName, *resp, r)) return resp;     \
+        resp->offsetX = r.offsetX;                                               \
+        resp->offsetY = r.offsetY;                                               \
+        resp->angle = r.angle;                                                   \
+        resp->setOK();                                                           \
+        return resp;                                                             \
     }                                                                            \
 }
 
-VISION_ANALYZE_CMD(CmdSearchMark, DevControlCmdIDs::SearchMark);
-VISION_ANALYZE_CMD(CmdSearchBlob, DevControlCmdIDs::SearchBlob);
-VISION_ANALYZE_CMD(CmdCalibrateFor9Pt, DevControlCmdIDs::CalibrateFor9Pt);
-VISION_ANALYZE_CMD(CmdCalibForFlying, DevControlCmdIDs::CalibForFlying);
-VISION_ANALYZE_CMD(CmdCoordinateTransform, DevControlCmdIDs::CoordinateTransform);
-VISION_ANALYZE_CMD(CmdScanCode, DevControlCmdIDs::ScanCode);
+VISION_RESULT_CMD(CmdSearchMark, SearchMark_Param,
+                  DevControlCmdIDs::SearchMark, SearchMark_Response);
 
-#undef VISION_ANALYZE_CMD
+#undef VISION_RESULT_CMD
+
+// 只要求分析成功的视觉命令（响应类本身无补偿字段）
+#define VISION_OK_CMD(CLASS, PARAMCLASS, ID, RESPCLASS)                          \
+class CLASS : public IDevControlCmd {                                            \
+public:                                                                          \
+    std::string cmdId() const override { return ID; }                            \
+    std::unique_ptr<DevControlCmdResponseBase> execute(                          \
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {  \
+        const auto& p = static_cast<const PARAMCLASS&>(param);                   \
+        auto resp = std::make_unique<RESPCLASS>();                               \
+        electric::VisionDriver* v = pickVision(ctx, p.visionID, *resp);          \
+        if (!v) return resp;                                                     \
+        hal::VisionResult r;                                                     \
+        if (!runAnalyze(v, p.commandParam.modelName, *resp, r)) return resp;     \
+        resp->setOK();                                                           \
+        return resp;                                                             \
+    }                                                                            \
+}
+
+VISION_OK_CMD(CmdSearchBlob, SearchBlob_Param,
+              DevControlCmdIDs::SearchBlob, SearchBlob_Response);
+VISION_OK_CMD(CmdCalibrateFor9Pt, CalibrateFor9Pt_Param,
+              DevControlCmdIDs::CalibrateFor9Pt, CalibrateFor9Pt_Response);
+VISION_OK_CMD(CmdCalibForFlying, CalibForFlying_Param,
+              DevControlCmdIDs::CalibForFlying, CalibForFlying_Response);
+VISION_OK_CMD(CmdCoordinateTransform, CoordinateTransform_Param,
+              DevControlCmdIDs::CoordinateTransform, CoordinateTransform_Response);
+VISION_OK_CMD(CmdScanCode, ScanCode_Param,
+              DevControlCmdIDs::ScanCode, ScanCode_Response);
+
+#undef VISION_OK_CMD
 
 // 仅触发拍照/建模，无补偿结果的命令：能调到驱动即视为成功
-#define VISION_TRIGGER_CMD(CLASS, ID)                                             \
+#define VISION_TRIGGER_CMD(CLASS, PARAMCLASS, ID, RESPCLASS)                     \
 class CLASS : public IDevControlCmd {                                            \
 public:                                                                          \
     std::string cmdId() const override { return ID; }                            \
-    void execute(DevControlContext& ctx, const gf::ParamValueList& p,            \
-                 gf::ParamValueList& resp) override {                            \
-        electric::VisionDriver* v = pickVision(ctx, p, resp);                   \
-        if (!v) return;                                                          \
+    std::unique_ptr<DevControlCmdResponseBase> execute(                          \
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {  \
+        const auto& p = static_cast<const PARAMCLASS&>(param);                   \
+        auto resp = std::make_unique<RESPCLASS>();                               \
+        electric::VisionDriver* v = pickVision(ctx, p.visionID, *resp);          \
+        if (!v) return resp;                                                     \
         hal::VisionResult r;                                                     \
-        if (v->iface()->analyze(std::string(), r) != 0) {                       \
-            resp.setError("视觉设备未就绪"); return;                             \
-        }                                                                         \
-        resp.setOK();                                                            \
+        if (v->iface()->analyze(p.commandParam.modelName, r) != 0) {            \
+            resp->setError("视觉设备未就绪");                                    \
+            return resp;                                                         \
+        }                                                                        \
+        resp->setOK();                                                           \
+        return resp;                                                             \
     }                                                                            \
 }
 
-VISION_TRIGGER_CMD(CmdCreateModel, DevControlCmdIDs::CreateModel);
-VISION_TRIGGER_CMD(CmdGrabOne, DevControlCmdIDs::GrabOne);
-VISION_TRIGGER_CMD(CmdSetIOInstance, DevControlCmdIDs::SetIOInstance);
+VISION_TRIGGER_CMD(CmdCreateModel, CreateModel_Param,
+                   DevControlCmdIDs::CreateModel, CreateModel_Response);
+VISION_TRIGGER_CMD(CmdSetIOInstance, SetIOInstance_Param,
+                   DevControlCmdIDs::SetIOInstance, SetIOInstance_Response);
 
 #undef VISION_TRIGGER_CMD
+
+// GrabOne 参数类无 CommandParam，单独实现（触发抓取一次）
+class CmdGrabOne : public IDevControlCmd {
+public:
+    std::string cmdId() const override { return DevControlCmdIDs::GrabOne; }
+
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {
+        const auto& p = static_cast<const GrabOne_Param&>(param);
+        auto resp = std::make_unique<GrabOne_Response>();
+
+        electric::VisionDriver* v = pickVision(ctx, p.visionID, *resp);
+        if (!v) return resp;
+
+        hal::VisionResult r;
+        if (v->iface()->analyze(std::string(), r) != 0) {
+            resp->setError("视觉设备未就绪");
+            return resp;
+        }
+        resp->setOK();
+        return resp;
+    }
+};
 
 // 飞行拍摄结果查询：无相机时返回未就绪
 class CmdGetFlyingRst : public IDevControlCmd {
 public:
     std::string cmdId() const override { return DevControlCmdIDs::GetFlyingRst; }
-    void execute(DevControlContext& ctx, const gf::ParamValueList& p,
-                 gf::ParamValueList& resp) override {
-        electric::VisionDriver* v = pickVision(ctx, p, resp);
-        if (!v) return;
+
+    std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext& ctx, const DevControlCmdParamBase& param) override {
+        const auto& p = static_cast<const GetFlyingRst_Param&>(param);
+        auto resp = std::make_unique<GetFlyingRst_Response>();
+
+        electric::VisionDriver* v = pickVision(ctx, p.visionID, *resp);
+        if (!v) return resp;
+
         hal::VisionResult r;
         if (v->iface()->analyze(std::string(), r) != 0 || !r.ok) {
-            resp.setError("暂无飞行拍摄结果"); return;
+            resp->setError("暂无飞行拍摄结果");
+            return resp;
         }
-        resp.setOK();
-        resp.set("OffsetX", std::to_string(r.offsetX));
-        resp.set("OffsetY", std::to_string(r.offsetY));
-        resp.set("Angle", std::to_string(r.angle));
+        resp->offsetX = r.offsetX;
+        resp->offsetY = r.offsetY;
+        resp->angle = r.angle;
+        resp->setOK();
+        return resp;
     }
 };
 

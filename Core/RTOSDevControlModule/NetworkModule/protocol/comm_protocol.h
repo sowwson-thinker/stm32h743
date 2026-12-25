@@ -8,8 +8,14 @@
 // 响应（JSON 对象）：
 //   { "Success": true, "ErrCode": 0, "JsResult": "{ ...Result/data/errorMsg... }" }
 //
-// JsResult 内层由命令执行对象给出（gf::ParamValueList），其结构：
-//   { "Result": "0", "data": "...", "errorMsg": "" }
+// JsResult 内层由命令执行对象给出的"强类型响应对象"序列化而来
+// （core::DevControlCmdResponseBase::toJsResultString），其结构：
+//   { "Result": "0", "data": "...", "errorMsg": "", ...业务字段... }
+//
+// 形态转换只在通讯边界做一次：
+//   进：Param 的 JSON 经 DevControlParamBinder 绑定成 G5 强类型 *_Param；
+//   出：强类型 *_Response 序列化成上面的 JsResult。
+// 命令链内部（插件 -> 指令 -> 卡驱动共同落点）只在强类型字段上读写，不出现 JSON。
 
 #include <atomic>
 #include <string>

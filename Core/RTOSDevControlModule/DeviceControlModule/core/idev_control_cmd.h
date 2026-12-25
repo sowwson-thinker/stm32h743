@@ -6,18 +6,21 @@
 //   指令参数基类 DevControlCmd_Param_Base / 响应基类 DevControlCmd_Response_Base
 //   轴控制指令基类 AxisControlCmdBase（轴锁定 + 逻辑轴绑定表）
 //
-// 嵌入式适配：
-//   * 强类型参数/响应在 C# 里是反射序列化对象；这里以 gf::ParamValueList
-//     （键值表，线上仍是 JSON）承载，语义、键名与 G5 指令结构一致；
+// 嵌入式适配（本轮改造重点）：
+//   * C# 里参数/响应是反射反序列化的强类型对象；C++ 无反射，改为"报文在通讯
+//     边界由 DevControlParamBinder 显式绑定成 DevControlCmdParamBase 派生对象"，
+//     之后整条命令链只在强类型字段上读写，不再传 JSON、不再传键值字符串表。
 //   * 指令对象 execute() 内经 DevControlContext 完成"逻辑轴 GUID -> 物理轴"
 //     换算、轴锁定、卡驱动共同落点调用，以及 IO/视觉访问；
-//   * 结果统一写 Result("0" 成功)/data/errorMsg，与协议外壳一致。
+//   * 执行结果由指令自己构造对应的 *_Response 强类型对象返回；
+//     只有网络层回包那一刻才把响应序列化成 JsResult 内层 JSON。
 // ============================================================================
 
+#include <memory>
 #include <string>
 
-#include "DeviceControlModule/electric/module_electrical_manager.h"
-#include "CommonModule/param/param_list.h"
+#include "DeviceControlModule/param/dev_control_cmd_param.h"
+#include "DeviceControlModule/param/dev_control_cmd_response.h"
 
 namespace RTOSDevControlModule {
 namespace core {
@@ -43,10 +46,14 @@ public:
     /// 所需运控卡类别（base / A），默认基础类别
     virtual const char* motionCategory() const { return "base"; }
 
-    /// 执行指令。param 为上位机参数，resp 回填 Result/data/errorMsg。
-    virtual void execute(DevControlContext& ctx,
-                         const gf::ParamValueList& param,
-                         gf::ParamValueList& resp) = 0;
+    /// 执行指令，返回本指令对应的强类型响应对象。
+    /// param 已由 DevControlParamBinder 在通讯边界绑定为本指令的 *_Param 类型，
+    /// 指令内可用 static_cast<const Xxx_Param&>(param) 直接取用（配对关系由
+    /// 绑定表与命令表同处注册保证，不依赖 RTTI）。
+    /// 返回 nullptr 表示执行环境缺失（执行层会补一个失败响应）。
+    virtual std::unique_ptr<DevControlCmdResponseBase> execute(
+        DevControlContext& ctx,
+        const DevControlCmdParamBase& param) = 0;
 };
 
 }  // namespace core

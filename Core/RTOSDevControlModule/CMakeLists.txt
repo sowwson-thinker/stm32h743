@@ -67,6 +67,7 @@ rtosdev_module_warnings(rtosdev_network)
 add_library(rtosdev_devcontrol STATIC
     DeviceControlModule/electric/axis_lock_manager.cpp
     DeviceControlModule/factory/driver_factories.cpp
+    DeviceControlModule/param/dev_control_param_binder.cpp
     DeviceControlModule/core/dev_control_cmd_executor.cpp
     DeviceControlModule/core/dev_control_commands_motion.cpp
     DeviceControlModule/core/dev_control_commands_io.cpp

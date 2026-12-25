@@ -337,7 +337,7 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls>-fno-exceptions -fno-rtti -fno-threadsafe-statics -fno-use-cxa-atexit</MiscControls>
-              <Define>USE_PWR_LDO_SUPPLY,USE_HAL_DRIVER,STM32H743xx,STM32_THREAD_SAFE_STRATEGY=4,RTOSDEV_TARGET_STM32,PROJECT_PART_ENABLE_BUS_ETHERCAT=1,PROJECT_PART_ENABLE_BUS_PARALLEL=0,PROJECT_PART_ENABLE_RUNTIME_HW_CONFIG=0</Define>
+              <Define>USE_PWR_LDO_SUPPLY,USE_HAL_DRIVER,STM32H743xx,STM32_THREAD_SAFE_STRATEGY=4,RTOSDEV_TARGET_FREERTOS,RTOSDEV_TARGET_STM32,PROJECT_PART_ENABLE_BUS_ETHERCAT=1,PROJECT_PART_ENABLE_BUS_PARALLEL=0,PROJECT_PART_ENABLE_RUNTIME_HW_CONFIG=0</Define>
               <Undefine></Undefine>
               <IncludePath>../Core/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../Drivers/CMSIS/Include;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/RTOS2/Include;../Core/Ethercat/Inc;../Core/Ethercat/port;../Core/App;../LWIP/App;../LWIP/Target;../Middlewares/Third_Party/LwIP/src/include;../Middlewares/Third_Party/LwIP/system;../Middlewares/Third_Party/LwIP/src/include/netif/ppp;../Middlewares/Third_Party/LwIP/src/include/lwip;../Middlewares/Third_Party/LwIP/src/include/lwip/apps;../Middlewares/Third_Party/LwIP/src/include/lwip/priv;../Middlewares/Third_Party/LwIP/src/include/lwip/prot;../Middlewares/Third_Party/LwIP/src/include/netif;../Middlewares/Third_Party/LwIP/src/include/compat/posix;../Middlewares/Third_Party/LwIP/src/include/compat/posix/arpa;../Middlewares/Third_Party/LwIP/src/include/compat/posix/net;../Middlewares/Third_Party/LwIP/src/include/compat/posix/sys;../Middlewares/Third_Party/LwIP/src/include/compat/stdc;../Middlewares/Third_Party/LwIP/system/arch;../Drivers/BSP/Components/IIC;../Drivers/BSP/Components/PCF8574;../Drivers/BSP/Components/utils;../RTOSDevControlModule</IncludePath>
             </VariousControls>
@@ -392,6 +392,11 @@
               <FileName>driver_factories.cpp</FileName>
               <FileType>8</FileType>
               <FilePath>..\RTOSDevControlModule\DeviceControlModule\factory\driver_factories.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>dev_control_param_binder.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\RTOSDevControlModule\DeviceControlModule\param\dev_control_param_binder.cpp</FilePath>
             </File>
             <File>
               <FileName>dev_control_cmd_executor.cpp</FileName>
